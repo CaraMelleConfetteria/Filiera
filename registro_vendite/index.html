@@ -1665,12 +1665,14 @@ Continua con i prodotti selezionati
   <!-- Come paga il negozio. Sta FUORI dal blocco della scadenza perché vale
        anche a fiscalità spenta: il foglio di consegna porta lo stesso piede
        della fattura, e su merce già saldata non deve chiedere un bonifico.
-       Scegliendo «Contanti» la scadenza sparisce — non c'è più niente da far
-       scadere — e con lei spariscono dal documento IBAN e nota sulla delega. -->
+       Scegliendo «Contanti» o «Assegno» la scadenza sparisce — non c'è più
+       niente da far scadere — e con lei spariscono dal documento IBAN e nota
+       sulla delega. -->
   <label style="display:block;margin-bottom:8px">Pagamento del negozio</label>
-  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px">
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
     <button type="button" class="payment-button selected" data-metodo="bonifico"><span class="payment-name">Bonifico</span></button>
     <button type="button" class="payment-button" data-metodo="contanti"><span class="payment-name">Contanti</span></button>
+    <button type="button" class="payment-button" data-metodo="assegno"><span class="payment-name">Assegno</span></button>
   </div>
 
   <!-- Scadenza del bonifico: quattro caselle, come i metodi di pagamento.

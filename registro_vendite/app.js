@@ -66,8 +66,8 @@ function disegnaFiscalitaToggle() {
    il registro dice «Bonifico», fra sei mesi nessuno sa quale delle due e'
    vera. Nessuno dei due valori paga commissioni. */
 function metodoRegistroNegozio() {
-  return (typeof metodoFatturaScelto === 'function' &&
-          metodoFatturaScelto() === 'contanti') ? 'Contanti' : 'Bonifico';
+  var m = typeof metodoFatturaScelto === 'function' ? metodoFatturaScelto() : '';
+  return m === 'contanti' ? 'Contanti' : m === 'assegno' ? 'Assegno' : 'Bonifico';
 }
 
 function aggiornaCampiFattura() {
@@ -75,12 +75,13 @@ function aggiornaCampiFattura() {
   var riga = document.getElementById('rigaNumeroFattura');
   if (riga) riga.style.display = acceso ? 'flex' : 'none';
   // La scadenza serve solo se un bonifico ci sara' davvero: senza fattura
-  // (fiscalita' spenta) o con la merce gia' saldata in contanti, lasciarla
-  // li' selezionata fa credere che qualcuno debba ancora pagare.
-  var contanti = typeof metodoFatturaScelto === 'function' &&
-                 metodoFatturaScelto() === 'contanti';
+  // (fiscalita' spenta) o con la merce gia' saldata alla consegna (contanti
+  // o assegno), lasciarla li' selezionata fa credere che qualcuno debba
+  // ancora pagare.
+  var pagata = typeof metodoFatturaScelto === 'function' &&
+               metodoFatturaScelto() !== 'bonifico';
   var scad = document.getElementById('bloccoScadenza');
-  if (scad) scad.style.display = (acceso && !contanti) ? 'block' : 'none';
+  if (scad) scad.style.display = (acceso && !pagata) ? 'block' : 'none';
 }
 
 function commutaFiscalita() {
@@ -2656,7 +2657,7 @@ salvaReport();
   /* ── METODO DI PAGAMENTO DELLA FATTURA ──
      Non e' il metodo con cui incassa la cassa (quello e' contanti/Satispay/
      SumUp, e per i Negozi non si usa): e' come il negozio salda la fornitura.
-     Decide MP01 o MP05 sull'XML, e sul PDF la riga del pagamento. */
+     Decide MP01, MP02 o MP05 sull'XML, e sul PDF la riga del pagamento. */
   window.metodoFatturaScelto = function () {
     var sel = document.querySelector('#datiNegozio .payment-button[data-metodo].selected');
     return sel ? sel.getAttribute('data-metodo') : 'bonifico';
