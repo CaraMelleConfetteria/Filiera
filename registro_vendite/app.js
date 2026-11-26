@@ -1159,10 +1159,6 @@ toggleCalcoloResto();
 // soprattutto — l'anagrafica resta in memoria. Va azzerata anche quella, se no
 // la vendita successiva parte col negozio precedente gia' agganciato.
 if (typeof window.azzeraNegozio === 'function') window.azzeraNegozio();
-// Il ciclo sugli input ha svuotato anche la data di consegna: torna a oggi.
-// Una data di ieri che resta appiccicata alla vendita dopo e' una fattura
-// con la data sbagliata.
-if (typeof window.preparaDataConsegna === 'function') window.preparaDataConsegna();
 
 // Satispay torna a riposo e lo schermo del cliente al marchio: se resta
 // acceso il "PAGATO" della vendita precedente, il cliente dopo lo legge
@@ -2056,23 +2052,6 @@ submitBtn.style.pointerEvents = 'auto';
 return;
 }
 
-// Data di consegna fuori dai limiti: si ferma qui, prima che parta una
-// fattura con un numero bruciato e una data che non si puo' tenere.
-if (tipoVendita === "Negozi" && typeof dataConsegnaValida === 'function' && !dataConsegnaValida()) {
-submitBtn.textContent = "Controlla la data di consegna";
-submitBtn.classList.remove('success', 'invite');
-submitBtn.classList.add('error');
-submitBtn.disabled = true;
-submitBtn.style.pointerEvents = 'none';
-setTimeout(function() {
-submitBtn.textContent = originalText;
-submitBtn.classList.remove('error');
-submitBtn.disabled = false;
-submitBtn.style.pointerEvents = 'auto';
-}, 2000);
-return;
-}
-
 // Totale mostrato sul tablet: il server lo confronta col proprio calcolo (guardia prezzi).
 var _totMostratoTxt = document.getElementById("totale").textContent.replace('€', '').replace(',', '.');
 var totaleMostrato = parseFloat(_totMostratoTxt);
@@ -2084,10 +2063,6 @@ negozio: (tipoVendita === "Negozi" ? datiNegozioCorrente() : null),
 numeroFattura: (tipoVendita === "Negozi" ? numeroFatturaScelto() : null),
 giorniPagamento: (tipoVendita === "Negozi" ? giorniPagamentoScelti() : null),
 metodoFattura: (tipoVendita === "Negozi" ? metodoFatturaScelto() : null),
-// Giorno della consegna (gg/mm/aaaa): data della fattura e della riga nel
-// registro. Sui Privati non si manda, e il motore usa oggi come sempre.
-dataOriginale: (tipoVendita === "Negozi" && typeof dataConsegnaScelta === 'function'
-                ? (dataConsegnaScelta() || undefined) : undefined),
 speseSpedizione: (tipoVendita === "Negozi" ? spedizioneScelta().imponibile : 0),
 telefono: telefono,
 condividiWhatsapp: condividiWhatsapp,
@@ -2738,7 +2713,6 @@ salvaReport();
   var numeroMinimo = null;
 
   window.caricaNumeroSuggerito = function () {
-    preparaDataConsegna();
     google.script.run
       .withSuccessHandler(function (r) {
         var input = campo('numeroFattura');
@@ -2750,8 +2724,6 @@ salvaReport();
           if (nota) { nota.textContent = r && r.errore ? r.errore : 'numerazione non configurata'; nota.style.color = '#c62828'; }
           return;
         }
-        dataMinima = r.ultimaData || null;
-        preparaDataConsegna();
         numeroMinimo = r.numero;
         input.disabled = false;
         input.min = r.numero;
@@ -2763,73 +2735,6 @@ salvaReport();
         if (nota) { nota.textContent = 'suggerimento non disponibile'; nota.style.color = '#c62828'; }
       })
       .numeroFatturaSuggerito();
-  };
-
-  /* ── DATA DI CONSEGNA ──
-     Il campo e' in formato aaaa-mm-gg (quello di <input type="date">), il
-     motore vuole gg/mm/aaaa: e' lo stesso dataOriginale che usano le vendite
-     rimaste in coda, e da li' prendono la data sia il registro sia la fattura.
-     Il minimo e' la data dell'ultima fattura emessa, che arriva col numero
-     suggerito; finche' non e' arrivata vale solo il massimo, oggi. */
-  var dataMinima = null;
-
-  function oggiISO() {
-    var d = new Date();
-    var due = function (n) { return (n < 10 ? '0' : '') + n; };
-    return d.getFullYear() + '-' + due(d.getMonth() + 1) + '-' + due(d.getDate());
-  }
-  function itDaISO(iso) { return iso.split('-').reverse().join('/'); }
-
-  /* Riporta il campo a oggi se e' vuoto (resetForm svuota tutti gli input)
-     o se e' finito fuori dai limiti, e aggiorna la nota. */
-  function preparaDataConsegna() {
-    var input = campo('dataConsegna');
-    if (!input) return;
-    var oggi = oggiISO();
-    input.max = oggi;
-    if (dataMinima) input.min = dataMinima; else input.removeAttribute('min');
-    if (!input.value || input.value > oggi) input.value = oggi;
-    controllaDataConsegna();
-  }
-
-  /* Vero se la data scritta e' usabile. La nota dice in chiaro che cosa
-     succedera', cosi' una data diversa da oggi non passa inosservata. */
-  function controllaDataConsegna() {
-    var input = campo('dataConsegna');
-    var nota  = campo('dataConsegnaNota');
-    if (!input) return true;
-    var v = input.value, oggi = oggiISO();
-    var ok = true, testo = '', rosso = false;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) {
-      ok = false; rosso = true; testo = 'scegli il giorno della consegna';
-    } else if (v > oggi) {
-      ok = false; rosso = true; testo = 'nel futuro: la consegna non può essere di domani';
-    } else if (dataMinima && v < dataMinima) {
-      ok = false; rosso = true;
-      testo = 'l\'ultima fattura è del ' + itDaISO(dataMinima) + ': non si può andare prima';
-    } else if (v === oggi) {
-      testo = 'oggi';
-    } else {
-      testo = 'fattura e registro con data ' + itDaISO(v);
-      rosso = false;
-      if (nota) nota.style.fontWeight = '600';
-    }
-    if (nota) {
-      nota.textContent = testo;
-      nota.style.color = rosso ? '#c62828' : (v === oggi ? '#777' : '#e65100');
-      if (v === oggi || rosso) nota.style.fontWeight = '';
-    }
-    return ok;
-  }
-  window.dataConsegnaValida = controllaDataConsegna;
-  window.preparaDataConsegna = preparaDataConsegna;
-
-  /* Quello che viaggia nel payload: gg/mm/aaaa, o null se il campo non c'e'
-     (nel qual caso il motore usa oggi, come prima). */
-  window.dataConsegnaScelta = function () {
-    var input = campo('dataConsegna');
-    if (!input || !/^\d{4}-\d{2}-\d{2}$/.test(input.value)) return null;
-    return itDaISO(input.value);
   };
 
   window.numeroFatturaScelto = function () {
@@ -3011,9 +2916,6 @@ salvaReport();
     collegaScadenze();
     var nf = campo('numeroFattura');
     if (nf) { nf.addEventListener('change', controllaNumero); nf.addEventListener('blur', controllaNumero); }
-    var dc = campo('dataConsegna');
-    if (dc) { dc.addEventListener('change', controllaDataConsegna); dc.addEventListener('input', controllaDataConsegna); }
-    preparaDataConsegna();
     ['negRagione','negPiva','negIndirizzo','negCap','negComune','negProv','negSdi','negPec']
       .forEach(function (id) {
         var e = campo(id);
