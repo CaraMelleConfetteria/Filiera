@@ -532,6 +532,19 @@
         transform: translateX(20px);
       }
     }
+    /* Da 900px in su alta quanto il gioco «30 ore di confetti» (440px), così
+       quando il gioco prende il suo posto logo e pagina non si spostano.
+       Sotto i 900px il gioco sta in colonna e la Lottie resta com'era. */
+    @media (min-width: 900px) {
+      .lottie-top {
+        max-width: 880px;              /* 440 x 2 */
+        height: 440px;
+      }
+      .lottie-top dotlottie-wc {
+        height: 100%;
+        aspect-ratio: auto;
+      }
+    }
     /* Presentazione centrata: gli a capo sono decisi a mano nel testo
        (<br>), non lasciati al caso della larghezza dello schermo. */
     .bio {
@@ -2062,6 +2075,31 @@
       requestAnimationFrame(function () { invito.classList.add('cv-visibile'); });
     });
   })();
+  </script>
+  <!-- ═══ GIOCO «30 ore di confetti» ═══
+       Interruttore unico: GIOCO_ACCESO = true accende il gioco al posto
+       della Lottie in cima (#lottieTop). Spento, il gioco non viene nemmeno
+       scaricato e i visitatori vedono il sito di sempre.
+       Per provarlo sul sito vero da spento: aprire confetteriadivalle.it/?anteprima
+       accende il gioco solo in quel browser, anche nelle visite dopo;
+       ?anteprima=no lo rispegne. Gli altri visitatori non vedono niente.
+       Solo in locale (localhost) si prova anche con ?gioco=1
+       (e ?vel=60 per accelerare il tempo). Il codice sta in the-game/. -->
+  <script type="module">
+    const GIOCO_ACCESO = false;
+    const q = new URLSearchParams(location.search);
+    let anteprima = false;
+    try {
+      if (q.has('anteprima')) {
+        if (q.get('anteprima') === 'no') localStorage.removeItem('cv_anteprima');
+        else localStorage.setItem('cv_anteprima', '1');
+      }
+      anteprima = localStorage.getItem('cv_anteprima') === '1';
+    } catch (e) { /* localStorage negato: niente anteprima */ }
+    const locale = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    if (GIOCO_ACCESO || anteprima || (locale && q.has('gioco'))) {
+      import('./the-game/gioco.js').then(m => m.avviaGioco(document.getElementById('lottieTop')));
+    }
   </script>
 </body>
 </html>
