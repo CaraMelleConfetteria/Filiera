@@ -69,6 +69,7 @@ const NUMERI = INGLESE ? 'en-GB' : 'it-IT'; // 3,346 kg in italiano, 3.346 kg in
 
 const CSS = `
 :host{all:initial;display:block;color-scheme:light;--bg:#faf9f6;--ink:#111;--testo:#888;--forte:#1a1a1a;--arancio:#ff6100;--crema:#fcecd5}
+:host([hidden]){display:none}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 .radice{background:var(--bg);color:var(--testo);font:300 17px/1.5 Raleway,"Trebuchet MS",sans-serif;font-variant-numeric:lining-nums tabular-nums;display:flex;flex-direction:column;text-align:left}
 button{font:300 17px/1.2 Raleway,sans-serif;color:var(--testo);background:none;border:1.5px solid var(--ink);border-radius:0;min-height:48px;padding:10px 20px;cursor:pointer;touch-action:manipulation}
