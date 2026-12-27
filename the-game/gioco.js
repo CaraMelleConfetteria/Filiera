@@ -363,7 +363,7 @@ export function avviaGioco(box) {
   $('accendi').onclick = () => { apriAudio(); butta(); gioco(); }; $('nograzie').onclick = () => sito();
   // versate = quante volte si è versato dall'ultima bagnatura buona, compresa quella
   const TROPPE = 3, ZUPPA = 10, attesa = () => S.versate > TROPPE ? SETTE * 2 : SETTE;
-  let prestoFino = 0; // gli avvisi di chi bagna troppo presto (anche «Son troppo bagnati») restano 5 secondi e non ricompaiono nello stesso lotto, poi il conto alla rovescia basta da solo
+  let prestoFino = 0; // gli avvisi restano 5 secondi: «Aspetta 7 minuti…» una volta sola per lotto, «Son troppo bagnati» a ogni bagnata dalla 4ª alla 10ª
   const manca = () => S.ultima === null ? 0 : Math.max(0, attesa() - (S.t - S.ultima));
   const bagna = () => {
     if (S.fase !== 'gioco' || S.pausa || S.n >= TOT) return; // dopo l'ultima si aspetta soltanto: niente zuppa a lotto finito
@@ -377,8 +377,8 @@ export function avviaGioco(box) {
     else {
       S.extra = (S.extra || 0) + 1; const troppi = ++S.versate > TROPPE;
       if (troppi) S.ultima = S.t; // troppo bagnati: i 14 minuti ripartono da qui
-      // ognuno dei due avvisi si vede una volta sola per lotto, per 5 secondi
-      const visto = troppi ? 'vistoTroppo' : 'vistoPresto'; if (!S[visto]) { S[visto] = true; prestoFino = Date.now() + 5000; }
+      // «Aspetta 7 minuti…» una volta sola per lotto; «Son troppo bagnati» a ogni bagnata di troppo, così è chiaro che si va verso la zuppa
+      if (troppi || !S.vistoPresto) { S.vistoPresto = true; prestoFino = Date.now() + 5000; }
     }
     disegno.stato('versa'); if (S.versate > ZUPPA) return zuppa(); disegna();
   };
