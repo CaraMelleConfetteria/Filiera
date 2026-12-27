@@ -41,6 +41,8 @@ const EN = {
   'PROVIAMO!': 'LET’S TRY!', 'Iniziamo': 'Let’s start', 'No grazie': 'No thanks',
   'Bagna': 'Pour', 'Ricominciamo': 'Start again', 'Pausetta': 'Break', 'Riprendi': 'Resume', 'Bagnare': 'Pour',
   'Bagnate rimanenti: ': 'Pours left: ',
+  'Tempo alla prossima bagnata': 'Time to the next pour',
+  'Aspetta 7 minuti prima di bagnare, quando il tasto tornerà arancione': 'Wait 7 minutes before pouring, when the button turns orange again',
   'Ora non puoi fare pausa! Aspetta\u00a0che\u00a0i\u00a0confetti\u00a0asciughino': 'You can’t take a break now! Wait for the confetti to\u00a0dry',
   'I confetti non si finiranno da soli, quando preferisci si può riprendere': 'The confetti won’t finish themselves, resume whenever you like',
   'Son troppo bagnati, si\u00a0asciugheranno in più tempo!': 'They’re too wet, they’ll take longer to\u00a0dry!',
@@ -81,7 +83,7 @@ header{position:relative;z-index:1;align-self:center;width:min(100% - 32px,1040p
 #conti:not([hidden]){display:grid;grid-template-columns:auto auto;justify-content:end;align-content:start;align-items:baseline;gap:6px .28em;--f:clamp(25px,4vw,34px);font-size:var(--f);line-height:1}
 header b{font-size:1em}header i{display:inline-block;width:.66em;font-style:normal;text-align:center}
 .u{font-size:.8em;width:.807em;text-align:left}.u svg{display:inline-block;overflow:visible;width:.72em;height:.72em;margin-left:.033em;vertical-align:-.006em}
-#conti .zolla{width:.88em;height:.88em;margin-left:-.047em;vertical-align:-.086em}#tempo,#sonno:not([hidden]){display:contents}#conti b,#conti .u{transition:opacity .25s}#sonno{color:var(--arancio)}.dorme #zucchero,.dorme #zucchero+.u,.dorme #tempo>*{opacity:.35}#tempo.ora{color:var(--arancio)}
+#conti .zolla{width:.88em;height:.88em;margin-left:-.047em;vertical-align:-.086em}#tempo,#sonno:not([hidden]),#conto:not([hidden]){display:contents}#conto{color:var(--arancio)}#conti b,#conti .u{transition:opacity .25s}#sonno{color:var(--arancio)}.dorme #zucchero,.dorme #zucchero+.u,.dorme #tempo>*{opacity:.35}#tempo.ora{color:var(--arancio)}
 #bagnare{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:619px){header.flusso{margin-bottom:0;height:110px}}
 
@@ -164,8 +166,11 @@ main{flex:none;display:block;position:relative;width:100%;height:440px;padding:0
 #scena{position:absolute;left:50%;top:78px;width:542px;height:315px;margin-left:-271px;transform:translateX(-56px);transition:transform .8s cubic-bezier(.4,0,.2,1)}main[data-v=sito] #scena{transform:none}
 /* la colonna prende il posto delle ceste; la bassina non si sposta mai, nemmeno in pausetta */
 #lato{position:absolute;left:calc(50% + 6px);top:30px;width:350px;height:410px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-main[data-v=intro] #lato{transform:translateY(12px)}main[data-v=gioco] #lato{transform:translateY(29.5px)}main[data-v=fine] #lato{transform:translateY(12px)}main[data-v=fine] #lato:has(.ultima){transform:translateY(17px)}
+main[data-v=intro] #lato{transform:translateY(12px)}main[data-v=gioco] #lato{transform:translateY(15.5px)}main[data-v=fine] #lato{transform:translateY(12px)}main[data-v=fine] #lato:has(.ultima){transform:translateY(17px)}
 #lato #conti,#lato #conti.flusso{width:auto;height:66px;margin:0 0 22px;padding:0;align-self:center;text-align:right}
+/* mentre si gioca contatori e tasti stanno più vicini: i contatori stanno in fondo al loro riquadro, la riga della pausetta li fa salire
+   invece di spingere giù testo e tasti, che così non si muovono mai */
+main[data-v=gioco] #lato #conti.flusso{align-content:end;margin-bottom:16px}
 #comandi #mancano{height:48px;display:flex;flex-direction:column;justify-content:flex-end}#comandi,#zuppa{height:112px;padding-top:0}#zuppa{padding-top:24px}#comandi .riga{margin-top:-17px}
 #lato section{padding:0!important;margin:0;max-width:100%}
 #fine dl{margin:14px 0 4px}#fine dl .somma{margin-bottom:12px}#fine .freccia{margin-top:0}
@@ -188,7 +193,7 @@ main[data-v=intro] #lato{transform:translateY(12px)}main[data-v=gioco] #lato{tra
 const FRECCIA = '<path d="M1 6H24.5M19.5 1 24.5 6 19.5 11"/>';
 const HTML = `
 <div class="radice">
-<header id="conti"><div id="tempo"><b id="ore" title="${T('Ore di lavoro')}">0 h</b><span class="u"><svg viewBox="0 0 720 720" role="img" aria-label="${T('Ore di lavoro')}" fill="none" stroke="currentColor" stroke-width="45"><circle cx="360" cy="360" r="337.5"/><path d="M360 160V372L510 462"/></svg></span></div><b id="zucchero" title="${T('Zucchero versato')}">0</b><span class="u"><svg class="zolla" viewBox="0 0 720 720" role="img" aria-label="${T('Zucchero versato')}"><path d="M360 24L654 176V506L360 658L66 506V176ZM66 176L360 328L654 176M360 328V658" fill="none" stroke="currentColor" stroke-width="38" stroke-linejoin="round" stroke-linecap="round"/><g fill="currentColor"><circle cx="360" cy="128" r="29"/><circle cx="250" cy="196" r="29"/><circle cx="436" cy="218" r="29"/><circle cx="138" cy="316" r="29"/><circle cx="232" cy="428" r="29"/><circle cx="140" cy="470" r="29"/><circle cx="580" cy="300" r="29"/><circle cx="490" cy="400" r="29"/><circle cx="584" cy="462" r="29"/><circle cx="62" cy="640" r="29"/><circle cx="560" cy="664" r="29"/><circle cx="676" cy="612" r="29"/></g></svg></span><div id="sonno" hidden><b id="fermo" title="${T('Tempo in pausetta')}">0</b><span class="u"><svg viewBox="0 0 720 720" role="img" aria-label="${T('Tempo in pausetta')}" fill="none" stroke="currentColor" stroke-width="45" stroke-linecap="round" stroke-linejoin="round"><path d="M310 142A277 277 0 1 0 577 480A222 222 0 0 1 310 142Z"/><path d="M400 205H530L400 345H530M600 40H697L600 145H697"/></svg></span></div></header>
+<header id="conti"><div id="tempo"><b id="ore" title="${T('Ore di lavoro')}">0 h</b><span class="u"><svg viewBox="0 0 720 720" role="img" aria-label="${T('Ore di lavoro')}" fill="none" stroke="currentColor" stroke-width="45"><circle cx="360" cy="360" r="337.5"/><path d="M360 160V372L510 462"/></svg></span></div><div id="sonno" hidden><b id="fermo" title="${T('Tempo in pausetta')}">0</b><span class="u"><svg viewBox="0 0 720 720" role="img" aria-label="${T('Tempo in pausetta')}" fill="none" stroke="currentColor" stroke-width="45" stroke-linecap="round" stroke-linejoin="round"><path d="M310 142A277 277 0 1 0 577 480A222 222 0 0 1 310 142Z"/><path d="M400 205H530L400 345H530M600 40H697L600 145H697"/></svg></span></div><div id="conto" hidden><b id="manca" title="${T('Tempo alla prossima bagnata')}">0:00:00</b><span class="u"><svg viewBox="0 0 720 720" role="img" aria-label="${T('Tempo alla prossima bagnata')}" fill="none" stroke="currentColor" stroke-width="45" stroke-linecap="round" stroke-linejoin="round"><path d="M150 45H570M150 675H570M210 45C210 250 330 300 330 360C330 420 210 470 210 675M510 45C510 250 390 300 390 360C390 420 510 470 510 675M270 620Q360 540 450 620"/></svg></span></div><b id="zucchero" title="${T('Zucchero versato')}">0</b><span class="u"><svg class="zolla" viewBox="0 0 720 720" role="img" aria-label="${T('Zucchero versato')}"><path d="M360 24L654 176V506L360 658L66 506V176ZM66 176L360 328L654 176M360 328V658" fill="none" stroke="currentColor" stroke-width="38" stroke-linejoin="round" stroke-linecap="round"/><g fill="currentColor"><circle cx="360" cy="128" r="29"/><circle cx="250" cy="196" r="29"/><circle cx="436" cy="218" r="29"/><circle cx="138" cy="316" r="29"/><circle cx="232" cy="428" r="29"/><circle cx="140" cy="470" r="29"/><circle cx="580" cy="300" r="29"/><circle cx="490" cy="400" r="29"/><circle cx="584" cy="462" r="29"/><circle cx="62" cy="640" r="29"/><circle cx="560" cy="664" r="29"/><circle cx="676" cy="612" r="29"/></g></svg></span></header>
 <main id="main" data-v="sito">
 <div id="scena"></div>
 <div id="lato">
@@ -259,17 +264,20 @@ export function avviaGioco(box) {
   // lo stesso numero dei contatori, a parole
   const parole = s => { const [h, m] = oreMin(s), o = h ? h + T(h === 1 ? ' ora' : ' ore') : '', q = m ? m + T(m === 1 ? ' minuto' : ' minuti') : ''; return o && q ? o + T(' e ') + q : o || q; };
   const lavoro = () => S.ore * 3600 + S.t;
+  // l'orologio non si azzera: ai lotti buttati (zuppa o scheda chiusa) si aggiunge quello in corso. Lo zucchero invece riparte da zero.
+  // In zuppa il lotto è già stato sommato ai buttati, quindi non si conta due volte
+  const oreFatte = () => ricordo.t + (ricordo.ora && ricordo.ora.L !== S.L ? ricordo.ora.t : 0) + (S.fase === 'zuppa' ? 0 : lavoro());
   const due = n => String(n).padStart(2, '0'), cifre = t => t.replace(/\d/g, '<i>$&</i>');
   // zucchero: 10 kg divisi per 257 bagnate, circa 39 g l'una. Contano anche quelle di troppo, quindi chi esagera supera i 10 kg
   const ZUCCHERO = 10000, zucchero = () => (S.n + (S.extra || 0)) * ZUCCHERO / TOT, kg = g => (Math.round(g / 10) / 100).toLocaleString(NUMERI) + ' kg';
   const conti = () => {
     const g = S.fase !== 'sito', v = mostra.zuc, s = Math.floor(mostra.ore + 1e-6);
     $('zucchero').innerHTML = g ? cifre((Math.round(v) / 1000).toLocaleString(NUMERI, { minimumFractionDigits: 3, maximumFractionDigits: 3 })) + ' kg' : kg(v);
-    $('ore').innerHTML = g ? cifre(Math.floor(s / 3600) + ':' + due(Math.floor(s / 60) % 60) + ':' + due(s % 60)) : tempo(mostra.ore);
+    $('ore').innerHTML = g ? cifre(Math.floor(s / 3600) + ':' + due(Math.floor(s / 60) % 60) + ':' + due(s % 60)) : tempo(mostra.ore); attesaVista();
   };
-  const allinea = () => { const z = zucchero(), q = mostra.zuc, d = z - q; mostra = { zuc: S.fase === 'gioco' && d > 0 && d < 400 ? q + Math.min(d, Math.max(6, d * .25)) : z, ore: lavoro() }; conti(); };
+  const allinea = () => { const z = zucchero(), q = mostra.zuc, d = z - q; mostra = { zuc: S.fase === 'gioco' && d > 0 && d < 400 ? q + Math.min(d, Math.max(6, d * .25)) : z, ore: oreFatte() }; conti(); };
   const sale = () => {
-    const a = { ...mostra }, b = { zuc: zucchero(), ore: lavoro() }, T = 1400, t0 = Date.now();
+    const a = { ...mostra }, b = { zuc: zucchero(), ore: oreFatte() }, T = 1400, t0 = Date.now();
     const id = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / T); if (k === 1) { clearInterval(id); allinea(); return; } mostra = { zuc: a.zuc + (b.zuc - a.zuc) * k, ore: a.ore + (b.ore - a.ore) * k }; conti(); }, 40);
     timer.push(id);
   };
@@ -375,7 +383,9 @@ export function avviaGioco(box) {
   };
   // in pausetta i contatori si spengono e compare il tempo di riposo, che riparte da quello delle pausette prima
   const orologio = s => cifre(Math.floor(s / 3600) + ':' + due(Math.floor(s / 60) % 60) + ':' + due(Math.floor(s) % 60));
-  const sonno = () => { const z = S.fase === 'gioco' && S.pausa; $('conti').classList.toggle('dorme', z); $('sonno').hidden = !z; if (z) $('fermo').innerHTML = orologio(S.fermo || 0); };
+  const sonno = () => { const z = S.fase === 'gioco' && S.pausa; $('conti').classList.toggle('dorme', z); $('sonno').hidden = !z; if (z) $('fermo').innerHTML = orologio(S.fermo || 0); attesaVista(); };
+  // quanto manca alla prossima bagnata: scende da 7 minuti (14 se troppo bagnati) e resta a zero finché non si bagna. In pausetta lascia il posto alla luna
+  const attesaVista = () => { const v = S.fase === 'gioco' && !S.pausa; $('conto').hidden = !v; if (v) { const h = orologio(Math.ceil(manca() - 1e-6)); if ($('manca').dataset.h !== h) { $('manca').dataset.h = h; $('manca').innerHTML = h; } } };
   // dopo l'ultima bagnata restano solo i contatori: testo e pulsanti svaniscono e loro scivolano al centro
   let soli = false;
   const centra = ritocco => {
@@ -394,9 +404,11 @@ export function avviaGioco(box) {
     const et = S.n || !S.daCapo ? 'Bagna' : 'Ricominciamo'; b.dataset.t = et; if ($('parola').textContent !== T(et)) $('parola').textContent = T(et);
     aggiornaDisegno();
     const attendi = !S.pausa && m > 0 && Date.now() < aspetta, troppo = !S.pausa && S.versate > TROPPE && m > 0,
-      r = attendi ? T('Ora non puoi fare pausa! Aspetta che i confetti asciughino') : S.pausa ? T('I confetti non si finiranno da soli, quando preferisci si può riprendere') : troppo ? T('Son troppo bagnati, si asciugheranno in più tempo!') : T('Bagnate rimanenti: ') + (TOT - S.n);
+      // ha bagnato prima del tempo, ma non ancora troppo: gli si spiega che il tasto deve tornare arancione
+      presto = !S.pausa && S.versate > 1 && !troppo && m > 0,
+      r = attendi ? T('Ora non puoi fare pausa! Aspetta che i confetti asciughino') : S.pausa ? T('I confetti non si finiranno da soli, quando preferisci si può riprendere') : troppo ? T('Son troppo bagnati, si asciugheranno in più tempo!') : presto ? T('Aspetta 7 minuti prima di bagnare, quando il tasto tornerà arancione') : T('Bagnate rimanenti: ') + (TOT - S.n);
     $('pausa').classList.toggle('spenta', !S.pausa && m > 0);
-    if ($('mancano').textContent !== r) { $('mancano').textContent = r; $('mancano').style.fontWeight = troppo ? 700 : ''; $('mancano').classList.toggle('lungo', S.pausa || attendi); $('mancano').classList.toggle('riposo', S.pausa); $('mancano').classList.toggle('spenta', attendi); }
+    if ($('mancano').textContent !== r) { $('mancano').textContent = r; $('mancano').style.fontWeight = troppo ? 700 : ''; $('mancano').classList.toggle('lungo', S.pausa || attendi || presto); $('mancano').classList.toggle('riposo', S.pausa); $('mancano').classList.toggle('spenta', attendi); }
     b.classList.toggle('ora', ora); $('tempo').classList.toggle('ora', ora); b.style.opacity = S.pausa || fine ? .35 : 1; $('parola').style.setProperty('--m', S.n || !S.daCapo ? 1 - m / attesa() : 0);
     const t = ora ? T('Bagnare') : ''; if ($('bagnare').textContent !== t) $('bagnare').textContent = t;
     const pp = T(S.pausa ? 'Riprendi' : 'Pausetta'); if ($('parola-p').textContent !== pp) $('parola-p').textContent = pp;
@@ -408,7 +420,7 @@ export function avviaGioco(box) {
   // - mentre si confetta, nella memoria della scheda, ogni volta che si lascia la pagina: chi va sul sito e torna (o il telefono che ricarica) ritrova la pausetta.
   //   Chiudendo la scheda quella memoria sparisce e il lotto si perde
   const LOTTO = 'caramelle-lotto'; let salvato = 0;
-  // i lotti buttati (zuppa, o scheda chiusa mentre si confettava) restano nel conto: alla fine si sommano tutte le ore e i tentativi.
+  // i lotti buttati con la zuppa restano nel conto: alla fine si sommano tutte le ore e i tentativi. Chi chiude la scheda senza pausetta riparte da zero (vedi riapri).
   // "ultimo" è il lotto buttato più recente: il prossimo lotto lo dice al server, che così conta i tentativi da sé
   const STORIA = 'caramelle-storia';
   const storia = () => { try { return { t: 0, fermo: 0, volte: 0, ...JSON.parse(localStorage.getItem(STORIA)) }; } catch { return { t: 0, fermo: 0, volte: 0 }; } };
@@ -419,23 +431,27 @@ export function avviaGioco(box) {
   const dimentica = () => { ricordo = { t: 0, fermo: 0, volte: 0 }; try { localStorage.removeItem(STORIA); } catch {} };
   const oreTutte = () => ricordo.t + S.t, pauseTutte = () => ricordo.fermo + (S.fermo || 0), tentativi = () => ricordo.volte + 1;
   const scriviLotto = (dove, s) => { try { window[dove].setItem(LOTTO, JSON.stringify({ S: s, quando: Date.now() })); } catch {} };
-  const salva = () => { salvato = Date.now(); scriviLotto('localStorage', S); };
+  // la pausetta nata lasciando la pagina (S.scheda) vale solo per questa scheda: torna se si ricarica, non se si chiude e si riapre
+  const salva = () => { salvato = Date.now(); scriviLotto(S.scheda ? 'sessionStorage' : 'localStorage', S); };
   const scorda = () => { for (const d of ['localStorage', 'sessionStorage']) try { window[d].removeItem(LOTTO); } catch {} };
   const legge = dove => {
     try {
       const d = JSON.parse(window[dove].getItem(LOTTO)), s = d?.S; if (!s || !(s.n <= TOT)) return null; if (s.fase === 'fine') return s; if (s.fase !== 'gioco' || !s.pausa) return null;
       s.fermo = (s.fermo || 0) + Math.max(0, (Date.now() - d.quando) / 1000 * VEL);
-      if (dove === 'sessionStorage') s.dalla = d.quando; // pausetta nata lasciando la pagina: il server non la sa ancora
+      if (dove === 'sessionStorage' && !s.dalla && !s.scheda) s.dalla = d.quando; // pausetta nata lasciando la pagina: il server non la sa ancora
+      if (dove === 'sessionStorage') s.scheda = true;
       return s;
     } catch { return null; }
   };
-  const ritrova = () => legge('sessionStorage') || legge('localStorage');
-  const lascia = () => { if (S.fase === 'gioco') segna(); if (S.fase === 'gioco' && !S.pausa && S.n) scriviLotto('sessionStorage', { ...S, pausa: true, pausette: (S.pausette || 0) + 1 }); else if (S.fase === 'gioco' && S.pausa) salva(); };
+  // la memoria della scheda vale solo ricaricando (o tornando indietro dalla cache): una scheda chiusa e riaperta non ritrova il lotto
+  let ricaricata = performance.getEntriesByType?.('navigation')[0]?.type === 'reload';
+  const ritrova = () => { if (!ricaricata) try { sessionStorage.removeItem(LOTTO); } catch {} return legge('sessionStorage') || legge('localStorage'); };
+  const lascia = () => { if (S.fase === 'gioco') segna(); if (S.fase === 'gioco' && !S.pausa && S.n) scriviLotto('sessionStorage', { ...S, pausa: true, pausette: (S.pausette || 0) + 1, scheda: false }); else if (S.fase === 'gioco' && S.pausa) salva(); };
   addEventListener('pagehide', lascia);
   document.addEventListener('visibilitychange', () => { if (document.hidden) lascia(); else if (S.fase === 'gioco' && !S.pausa) try { sessionStorage.removeItem(LOTTO); } catch {} });
   const pausa = () => {
     if (S.fase !== 'gioco') return; if (!S.pausa && manca() > 0) { aspetta = Date.now() + 5000; disegna(); return; }
-    S.pausa = !S.pausa; if (S.L) server.evento(S.L, S.pausa ? 'pausa' : 'riprendi');
+    S.pausa = !S.pausa; delete S.scheda; if (S.L) server.evento(S.L, S.pausa ? 'pausa' : 'riprendi');
     if (S.pausa) { S.pausette = (S.pausette || 0) + 1; salva(); } else scorda(); apriAudio(); disegna();
   };
   $('bagna').onclick = e => { e.stopPropagation(); bagna(); }; $('pausa').onclick = pausa; $('scena').addEventListener('pointerdown', bagna);
@@ -544,13 +560,14 @@ export function avviaGioco(box) {
   };
 
   const riapri = () => {
-    const l = ritrova(); if (!l) return intro(); S = l;
+    // niente da ritrovare (scheda chiusa senza pausetta, o primo arrivo): si riparte da zero, orologio e tentativi compresi
+    const l = ritrova(); if (!l) { dimentica(); return intro(); } S = l;
     if (S.fase === 'fine') { allinea(); return S.verdetto === false ? nonTorna() : elenco(); }
     try { sessionStorage.removeItem(LOTTO); } catch {}
     if (S.dalla) { if (S.L) server.evento(S.L, 'pausa', {}, S.dalla); delete S.dalla; } // la pausetta è cominciata quando si è lasciata la pagina
     gioco(); salva();
   };
   // il tasto indietro del browser può riportare la pagina com'era: si torna all'animazione, e cliccandola alla pausetta
-  addEventListener('pageshow', e => { if (e.persisted) sito(); });
+  addEventListener('pageshow', e => { if (e.persisted) { ricaricata = true; sito(); } });
   sito();
 }
