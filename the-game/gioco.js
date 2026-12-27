@@ -363,6 +363,7 @@ export function avviaGioco(box) {
   $('accendi').onclick = () => { apriAudio(); butta(); gioco(); }; $('nograzie').onclick = () => sito();
   // versate = quante volte si è versato dall'ultima bagnatura buona, compresa quella
   const TROPPE = 3, ZUPPA = 10, attesa = () => S.versate > TROPPE ? SETTE * 2 : SETTE;
+  let prestoFino = 0; // gli avvisi di chi bagna troppo presto (anche «Son troppo bagnati») restano 5 secondi e non ricompaiono nello stesso lotto, poi il conto alla rovescia basta da solo
   const manca = () => S.ultima === null ? 0 : Math.max(0, attesa() - (S.t - S.ultima));
   const bagna = () => {
     if (S.fase !== 'gioco' || S.pausa || S.n >= TOT) return; // dopo l'ultima si aspetta soltanto: niente zuppa a lotto finito
@@ -373,13 +374,18 @@ export function avviaGioco(box) {
       }
       S.n++; S.ultima = S.t; S.versate = 1; suonato = false;
     }
-    else if (S.extra = (S.extra || 0) + 1, ++S.versate > TROPPE) S.ultima = S.t; // troppo bagnati: i 14 minuti ripartono da qui
+    else {
+      S.extra = (S.extra || 0) + 1; const troppi = ++S.versate > TROPPE;
+      if (troppi) S.ultima = S.t; // troppo bagnati: i 14 minuti ripartono da qui
+      // ognuno dei due avvisi si vede una volta sola per lotto, per 5 secondi
+      const visto = troppi ? 'vistoTroppo' : 'vistoPresto'; if (!S[visto]) { S[visto] = true; prestoFino = Date.now() + 5000; }
+    }
     disegno.stato('versa'); if (S.versate > ZUPPA) return zuppa(); disegna();
   };
-  // più di 10 bagnate di fila: è una zuppa. Il testo prende il posto dei pulsanti, dopo 10 secondi si riparte da capo con "Ricominciamo"
+  // più di 10 bagnate di fila: è una zuppa. Il testo prende il posto dei pulsanti, dopo 5 secondi si riparte da capo con "Ricominciamo"
   const zuppa = () => {
     segna(); if (S.L) server.evento(S.L, 'zuppa'); butta(); ferma(); S.fase = 'zuppa'; allinea(); aggiornaDisegno(); $('comandi').hidden = true; $('zuppa').hidden = false; $('tempo').classList.remove('ora');
-    dopo(10000, () => { S = nuovo(); S.daCapo = true; gioco(); });
+    dopo(5000, () => { S = nuovo(); S.daCapo = true; gioco(); });
   };
   // in pausetta i contatori si spengono e compare il tempo di riposo, che riparte da quello delle pausette prima
   const orologio = s => cifre(Math.floor(s / 3600) + ':' + due(Math.floor(s / 60) % 60) + ':' + due(Math.floor(s) % 60));
@@ -403,9 +409,9 @@ export function avviaGioco(box) {
     const m = manca(), b = $('bagna'), fine = S.n >= TOT, ora = !S.pausa && !fine && m === 0; b.disabled = S.pausa || fine;
     const et = S.n || !S.daCapo ? 'Bagna' : 'Ricominciamo'; b.dataset.t = et; if ($('parola').textContent !== T(et)) $('parola').textContent = T(et);
     aggiornaDisegno();
-    const attendi = !S.pausa && m > 0 && Date.now() < aspetta, troppo = !S.pausa && S.versate > TROPPE && m > 0,
+    const attendi = !S.pausa && m > 0 && Date.now() < aspetta, troppo = !S.pausa && S.versate > TROPPE && m > 0 && Date.now() < prestoFino,
       // ha bagnato prima del tempo, ma non ancora troppo: gli si spiega che il tasto deve tornare arancione
-      presto = !S.pausa && S.versate > 1 && !troppo && m > 0,
+      presto = !S.pausa && S.versate > 1 && !troppo && m > 0 && Date.now() < prestoFino,
       r = attendi ? T('Ora non puoi fare pausa! Aspetta che i confetti asciughino') : S.pausa ? T('I confetti non si finiranno da soli, quando preferisci si può riprendere') : troppo ? T('Son troppo bagnati, si asciugheranno in più tempo!') : presto ? T('Aspetta 7 minuti prima di bagnare, quando il tasto tornerà arancione') : T('Bagnate rimanenti: ') + (TOT - S.n);
     $('pausa').classList.toggle('spenta', !S.pausa && m > 0);
     if ($('mancano').textContent !== r) { $('mancano').textContent = r; $('mancano').style.fontWeight = troppo ? 700 : ''; $('mancano').classList.toggle('lungo', S.pausa || attendi || presto); $('mancano').classList.toggle('riposo', S.pausa); $('mancano').classList.toggle('spenta', attendi); }
