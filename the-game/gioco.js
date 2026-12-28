@@ -275,7 +275,7 @@ export function avviaGioco(box) {
   new IntersectionObserver(v => { visibile.si = v[0].isIntersecting; }).observe(ospite);
   // la barra e le frecce sono del gioco solo quando il gioco si vede e non si sta scrivendo in un campo
   const tastoMio = e => {
-    if (ospite.hidden || !visibile.si) return false;
+    if (ospite.hidden || ospite.inert || !visibile.si) return false; // mentre un passaggio sfuma i tasti aspettano
     const t = e.composedPath()[0];
     return !(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable));
   };
@@ -351,6 +351,31 @@ export function avviaGioco(box) {
     f.ferma = () => { if (t) { clearTimeout(t); t = 0; pulisci(); } };
     return f;
   })();
+  // I passaggi sono morbidi come i blocchi del racconto: quel che c'è svanisce, poi compare il nuovo.
+  // Le regole non aspettano: si ritarda soltanto quel che si vede. Con «riduci movimento» il cambio è secco
+  const VIA = 300, VIENE = 450, secco = () => matchMedia('(prefers-reduced-motion:reduce)').matches || ospite.hidden;
+  const svanisce = e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: VIA, easing: 'ease', fill: 'forwards' });
+  const appare = (e, ritardo = 0) => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: VIENE, delay: ritardo, easing: 'ease', fill: 'backwards' });
+  const pulito = e => e.getAnimations().forEach(a => { if (a.effect?.getComputedTiming().fill === 'forwards') a.cancel(); });
+  // cambio di schermata: svaniscono contatori e testo, poi fa() compone la schermata nuova, che compare.
+  // Mentre svanisce non si tocca niente (inert); se nel frattempo arriva un altro cambio, vale l'ultimo
+  let cambio = null;
+  const sfuma = fa => {
+    if (secco()) return fa();
+    if (cambio) { cambio.fa = fa; return; }
+    const viste = () => [$('conti'), $('intro'), $('gioco'), F].filter(e => !e.hidden);
+    const prima = viste(); cambio = { fa }; ospite.inert = true; prima.forEach(svanisce);
+    setTimeout(() => { const f = cambio.fa; cambio = null; ospite.inert = false; prima.forEach(pulito); f(); viste().forEach(e => appare(e)); }, VIA);
+  };
+  // due cose che si danno il cambio nello stesso posto (i pulsanti e la zuppa, la clessidra e la luna): una svanisce, poi l'altra compare.
+  // Per le righe dei contatori (display:contents) si sfumano i figli
+  const pezzi = e => getComputedStyle(e).display === 'contents' ? [...e.children] : [e];
+  const scambia = (fuori, dentro) => {
+    clearTimeout(fuori._scambio); clearTimeout(dentro._scambio);
+    if (secco() || fuori.hidden) { [fuori, dentro].forEach(e => pezzi(e).forEach(pulito)); fuori.hidden = true; dentro.hidden = false; return; }
+    pezzi(fuori).forEach(svanisce);
+    fuori._scambio = setTimeout(() => { pezzi(fuori).forEach(pulito); fuori.hidden = true; dentro.hidden = false; pezzi(dentro).forEach(e => appare(e)); }, VIA);
+  };
   const vedi = i => {
     if (i === 'sito') { aggiornaDisegno(); if (ospite.hidden) $('main').dataset.v = 'sito'; else torna(); return; }
     // appena aperto il disegno parte dal centro e scivola a sinistra
@@ -411,8 +436,8 @@ export function avviaGioco(box) {
   const entra = () => { if (S.fase === 'sito') { apriAudio(); riapri(); } };
 
   // la bassina
-  const gioco = () => { ferma(); soli = false; centra(); S.fase = 'gioco'; allinea(); vedi('gioco'); $('comandi').hidden = false; $('comandi').style.visibility = ''; $('zuppa').hidden = true; suonato = false; prima = Date.now(); disegna(); };
-  $('accendi').onclick = () => { apriAudio(); butta(); gioco(); }; $('nograzie').onclick = () => sito();
+  const gioco = () => { ferma(); soli = false; centra(); S.fase = 'gioco'; allinea(); vedi('gioco'); clearTimeout($('comandi')._scambio); clearTimeout($('zuppa')._scambio); clearTimeout(avvisoT); avvisoT = 0; $('mancano').textContent = ''; $('comandi').hidden = false; $('comandi').style.visibility = ''; $('zuppa').hidden = true; suonato = false; prima = Date.now(); disegna(); };
+  $('accendi').onclick = () => { apriAudio(); butta(); sfuma(gioco); }; $('nograzie').onclick = () => sito();
   // versate = quante volte si è versato dall'ultima bagnatura buona, compresa quella
   const TROPPE = 3, ZUPPA = 10, attesa = () => S.versate > TROPPE ? SETTE * 2 : SETTE;
   let prestoFino = 0; // gli avvisi restano 5 secondi: «Aspetta 7 minuti…» una volta sola per lotto, «Son troppo bagnati» a ogni bagnata dalla 4ª alla 10ª
@@ -436,14 +461,22 @@ export function avviaGioco(box) {
   };
   // più di 10 bagnate di fila: è una zuppa. Il testo prende il posto dei pulsanti, dopo 5 secondi si riparte da capo con "Ricominciamo"
   const zuppa = () => {
-    segna(); if (S.L) server.evento(S.L, 'zuppa'); butta(); ferma(); S.fase = 'zuppa'; allinea(); aggiornaDisegno(); $('comandi').hidden = true; $('zuppa').hidden = false; $('tempo').classList.remove('ora');
-    dopo(5000, () => { S = nuovo(); S.daCapo = true; gioco(); });
+    segna(); if (S.L) server.evento(S.L, 'zuppa'); butta(); ferma(); S.fase = 'zuppa'; allinea(); aggiornaDisegno(); scambia($('comandi'), $('zuppa')); $('tempo').classList.remove('ora');
+    dopo(5000, () => sfuma(() => { S = nuovo(); S.daCapo = true; gioco(); }));
   };
   // in pausetta i contatori si spengono e compare il tempo di riposo, che riparte da quello delle pausette prima
   const orologio = s => cifre(Math.floor(s / 3600) + ':' + due(Math.floor(s / 60) % 60) + ':' + due(Math.floor(s) % 60));
-  const sonno = () => { const z = S.fase === 'gioco' && S.pausa; $('conti').classList.toggle('dorme', z); $('sonno').hidden = !z; if (z) $('fermo').innerHTML = orologio(S.fermo || 0); attesaVista(); };
+  const sonno = () => { const z = S.fase === 'gioco' && S.pausa; $('conti').classList.toggle('dorme', z); riga(); if (z) $('fermo').innerHTML = orologio(S.fermo || 0); attesaVista(); };
+  // la riga tra tempo e chili: clessidra mentre si gioca, luna in pausetta, niente altrove. Tra clessidra e luna il cambio è morbido
+  let rigaOra = null;
+  const riga = () => {
+    const v = S.fase === 'gioco' ? (S.pausa ? 'sonno' : 'conto') : null; if (v === rigaOra) return;
+    const era = rigaOra; rigaOra = v;
+    if (era && v) return scambia($(era), $(v));
+    for (const k of ['sonno', 'conto']) { clearTimeout($(k)._scambio); pezzi($(k)).forEach(pulito); $(k).hidden = k !== v; }
+  };
   // quanto manca alla prossima bagnata: scende da 7 minuti (14 se troppo bagnati) e resta a zero finché non si bagna. In pausetta lascia il posto alla luna
-  const attesaVista = () => { const v = S.fase === 'gioco' && !S.pausa; $('conto').hidden = !v; if (v) { const h = orologio(Math.ceil(manca() - 1e-6)); if ($('manca').dataset.h !== h) { $('manca').dataset.h = h; $('manca').innerHTML = h; } } };
+  const attesaVista = () => { const v = S.fase === 'gioco' && !S.pausa; riga(); if (v) { const h = orologio(Math.ceil(manca() - 1e-6)); if ($('manca').dataset.h !== h) { $('manca').dataset.h = h; $('manca').innerHTML = h; } } };
   // dopo l'ultima bagnata restano solo i contatori: testo e pulsanti svaniscono e loro scivolano al centro
   let soli = false;
   const centra = ritocco => {
@@ -456,6 +489,18 @@ export function avviaGioco(box) {
     c.style.transform = va; void c.offsetWidth; c.style.transition = ''; if (!ritocco) c.animate([{ transform: era || 'none', opacity: 1 }, { transform: era || 'none', opacity: 0, offset: .4 }, { transform: va, opacity: 0, offset: .401 }, { transform: va, opacity: 1 }], 1000);
   };
   addEventListener('resize', () => { if (soli) centra(true); });
+  // il messaggio sopra i pulsanti: quando cambia genere (un avviso al posto del conto delle bagnate, e ritorno) svanisce e ricompare;
+  // se cambia solo il numero delle bagnate rimanenti si aggiorna e basta
+  let avvisoOra = null, avvisoT = 0;
+  const avviso = p => {
+    const m = $('mancano'), voluto = avvisoT ? avvisoOra : null;
+    if ((voluto || {}).r === p.r || (!avvisoT && m.textContent === p.r)) { if (avvisoT) avvisoOra = p; return; }
+    const scrivi = q => { m.textContent = q.r; m.style.fontWeight = q.peso; m.classList.toggle('lungo', q.lungo); m.classList.toggle('riposo', q.riposo); m.classList.toggle('spenta', q.spenta); m.dataset.tipo = q.tipo; };
+    if (avvisoT) { avvisoOra = p; return; } // sta già svanendo: comparirà l'ultimo
+    if (secco() || !m.textContent || m.dataset.tipo === p.tipo || $('gioco').hidden || $('comandi').hidden) { scrivi(p); return; }
+    avvisoOra = p; svanisce(m);
+    avvisoT = setTimeout(() => { avvisoT = 0; pulito(m); scrivi(avvisoOra); appare(m); }, VIA);
+  };
   const disegna = () => {
     sonno(); { const s = S.n >= TOT && !S.pausa; if (s !== soli) { soli = s; centra(); } }
     const m = manca(), b = $('bagna'), fine = S.n >= TOT, ora = !S.pausa && !fine && m === 0; b.disabled = S.pausa || fine;
@@ -466,7 +511,7 @@ export function avviaGioco(box) {
       presto = !S.pausa && S.versate > 1 && !troppo && m > 0 && Date.now() < prestoFino,
       r = attendi ? T('Ora non puoi fare pausa! Aspetta che i confetti asciughino') : S.pausa ? T('I confetti non si finiranno da soli, quando preferisci si può riprendere') : troppo ? T('Son troppo bagnati, si asciugheranno in più tempo!') : presto ? T('Aspetta 7 minuti prima di bagnare, quando il tasto tornerà arancione') : T('Bagnate rimanenti: ') + (TOT - S.n);
     $('pausa').classList.toggle('spenta', !S.pausa && m > 0);
-    if ($('mancano').textContent !== r) { $('mancano').textContent = r; $('mancano').style.fontWeight = troppo ? 700 : ''; $('mancano').classList.toggle('lungo', S.pausa || attendi || presto); $('mancano').classList.toggle('riposo', S.pausa); $('mancano').classList.toggle('spenta', attendi); }
+    avviso({ r, tipo: attendi ? 'attendi' : S.pausa ? 'pausa' : troppo ? 'troppo' : presto ? 'presto' : 'conto', peso: troppo ? 700 : '', lungo: S.pausa || attendi || presto, riposo: S.pausa, spenta: attendi });
     b.classList.toggle('ora', ora); $('tempo').classList.toggle('ora', ora); b.style.opacity = S.pausa || fine ? .35 : 1; $('parola').style.setProperty('--m', S.n || !S.daCapo ? 1 - m / attesa() : 0);
     const t = ora ? T('Bagnare') : ''; if ($('bagnare').textContent !== t) $('bagnare').textContent = t;
     const pp = T(S.pausa ? 'Riprendi' : 'Pausetta'); if ($('parola-p').textContent !== pp) $('parola-p').textContent = pp;
@@ -544,7 +589,7 @@ export function avviaGioco(box) {
   };
   const dopoFinita = () => S.verdetto === false ? nonTorna() : elenco();
   // l'elenco: i tempi sommati danno il totale
-  const elenco = () => {
+  const elencoSubito = () => {
     $('prosegui')?.remove(); vedi('fine'); $('conti').hidden = true; F.style.paddingTop = '24px'; F.replaceChildren(); metti('p', T('È FATTA!')).style.fontWeight = 700;
     metti('p', T('Sei riuscito a completare un lotto di confetti!')).classList.add('piccolo'); metti('p', T('Per farlo è stato necessario:')).classList.add('piccolo');
     const min = x => Math.floor(x / 60 + 1e-6), pausaMin = pauseTutte() >= 60 ? min(pauseTutte()) : 0, tot = min(oreTutte()) + pausaMin, g = Math.floor(tot / 1440), resto = tot % 1440;
@@ -555,7 +600,7 @@ export function avviaGioco(box) {
     const da = 1900 + Rr.length * 450, b = nuovaFreccia(); b.style.animationDelay = da + 'ms'; passa(b, da, 6000, coda);
   };
   // il tempo non torna con l'ora del server: niente titoli di coda e niente premio
-  const nonTorna = () => {
+  const nonTornaSubito = () => {
     $('prosegui')?.remove(); ferma(); vedi('fine'); $('conti').hidden = true; F.style.paddingTop = '24px'; F.replaceChildren();
     const h = metti('p', T('Qualcosa non torna')); h.style.fontWeight = 700; h.classList.add('titolo');
     poi(1, righe(T('Le scorciatoie non sempre portano dove dovrebbero.'), 'piccolo'));
@@ -573,7 +618,7 @@ export function avviaGioco(box) {
   const poi = (s, e) => { e.style.animationDelay = s + 's'; return e; };
   const righe = (t, cl) => { const e = metti('p', t); e.classList.add(cl, 'righe'); return e; };
   // COTILLON!: i dati per spedire il premio. Tutti servono, quindi finché ne manca uno il pulsante resta grigio
-  const regalo = () => {
+  const regaloSubito = () => {
     ferma(); F.classList.remove('firmato'); F.replaceChildren();
     const ti = metti('p', 'COTILLON!'); ti.style.fontWeight = 700; ti.classList.add('titolo');
     poi(.8, righe(T('Mi fa piacere farti provare\nciò per cui hai così duramente lavorato'), 'piccolo'));
@@ -593,7 +638,7 @@ export function avviaGioco(box) {
   const PRIMA = [['Silvio Frigero', 29 * 3600 + 59 * 60, '25/02/23']]; // un omaggio: resta sempre il primo. Gli altri arrivano dal foglio, solo se approvati
   const oggi = () => new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: '2-digit' });
   // titoli di coda: chi ha finito prima, in ordine di arrivo, e sotto l'ultimo la riga del giocatore. Firmando non si muove niente
-  const coda = () => {
+  const codaSubito = () => {
     ferma(); F.replaceChildren(); let t = .6;
     const tutti = [...PRIMA, ...nomi.filter(x => x && typeof x.nome === 'string' && x.nome.trim()).map(x => [x.nome.trim().slice(0, 20), Number(x.sec) || 0, String(x.data || '').slice(0, 8)])];
     poi(t, righe(T(`Prima di te ${tutti.length === 1 ? 'ha' : 'hanno'} confettato`), 'piccolo')).classList.add('primadite'); t += 1;
@@ -612,10 +657,13 @@ export function avviaGioco(box) {
     };
   };
   // l'ultima schermata
-  const grazie = () => {
+  const grazieSubito = () => {
     ferma(); dimentica(); scorda(); F.classList.remove('firmato'); F.replaceChildren(); const h = metti('p', T('GRAZIE!')); h.style.fontWeight = 700; h.classList.add('titolo');
     poi(1, righe(T('Dedicare il proprio tempo a qualcosa è il modo migliore per prendersene cura.'), 'piccolo')); const u = poi(2.4, righe(T('La confetteria lo sa insegnare con dolcezza.'), 'piccolo')); u.classList.add('ultima');
   };
+
+  // 4. tra una schermata finale e l'altra il testo vecchio svanisce prima che arrivi il nuovo
+  const elenco = () => sfuma(elencoSubito), nonTorna = () => sfuma(nonTornaSubito), regalo = () => sfuma(regaloSubito), coda = () => sfuma(codaSubito), grazie = () => sfuma(grazieSubito);
 
   const riapri = () => {
     // niente da ritrovare (scheda chiusa senza pausetta, o primo arrivo): si riparte da zero, orologio e tentativi compresi
