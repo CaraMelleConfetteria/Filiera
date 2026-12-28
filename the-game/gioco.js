@@ -42,9 +42,9 @@ const EN = {
   'Bagna': 'Pour', 'Ricominciamo': 'Start again', 'Pausetta': 'Break', 'Riprendi': 'Resume', 'Bagnare': 'Pour',
   'Bagnate rimanenti: ': 'Pours left: ',
   'Tempo alla prossima bagnata': 'Time to the next pour',
-  'Aspetta 7 minuti prima di bagnare. Il tasto tornerà arancione': 'Wait 7 minutes before pouring. The button will turn orange again',
-  'Ora non puoi fare pausa! Aspetta\u00a0che\u00a0i\u00a0confetti\u00a0asciughino': 'You can’t take a break now! Wait for the confetti to\u00a0dry',
-  'I confetti non si finiranno da soli, quando preferisci si può riprendere': 'The confetti won’t finish themselves, resume whenever you like',
+  'Aspetta 7 minuti prima di bagnare. Il tasto tornerà arancione.': 'Wait 7 minutes before pouring. The button will turn orange again.',
+  'Ora non puoi fare pausa! Aspetta\u00a0che\u00a0i\u00a0confetti\u00a0asciughino.': 'You can’t take a break now! Wait for the confetti to\u00a0dry.',
+  'I confetti non si finiranno da soli: quando preferisci, si può riprendere.': 'The confetti won’t finish themselves: resume whenever you like.',
   'Son troppo bagnati, si\u00a0asciugheranno in più tempo!': 'They’re too wet, they’ll take longer to\u00a0dry!',
   'È diventata una zuppa!': 'It’s turned into soup!',
   'Hai bagnato troppo e le mandorle<br>hanno troppa umidità, <b>devi ricominciare</b>.': 'You poured too much and the almonds<br>are too damp, <b>you have to start again</b>.',
@@ -55,11 +55,11 @@ const EN = {
   ' ora': ' hour', ' ore': ' hours', ' minuto': ' minute', ' minuti': ' minutes', ' giorno': ' day', ' giorni': ' days', ' e ': ' and ',
   'Qualcosa non torna': 'Something doesn’t add up',
   'Le scorciatoie non sempre portano dove dovrebbero.': 'Shortcuts don’t always lead where they should.',
-  'Mi spiace ma c’è una discrepanza con il tempo che hai impiegato.': 'I’m sorry, but there’s a mismatch with the time you took.',
-  'Se ti va di riprovare non esitare a farlo': 'If you’d like to try again, don’t hesitate',
+  'Mi spiace, ma c’è una discrepanza con il tempo che hai impiegato.': 'I’m sorry, but there’s a mismatch with the time you took.',
+  'Se ti va di riprovare, non esitare a farlo.': 'If you’d like to try again, don’t hesitate.',
   'Prima di te ha confettato': 'Made confetti before you', 'Prima di te hanno confettato': 'Made confetti before you',
   'Inserisci il tuo nome': 'Enter your name', 'Firma': 'Sign',
-  'Mi fa piacere farti provare\nciò per cui hai così duramente lavorato': 'I’d love for you to taste\nwhat you worked so hard for',
+  'Mi fa piacere farti provare\nciò per cui hai così duramente lavorato.': 'I’d love for you to taste\nwhat you worked so hard for.',
   'Nome e cognome': 'Full name', 'Indirizzo': 'Address', 'CAP': 'Postcode', 'Città': 'City', 'Telefono': 'Phone',
   'Spediscimi qui il premio': 'Send my prize here',
   'GRAZIE!': 'THANK YOU!',
@@ -159,7 +159,10 @@ main,main button,main input,#conti,#conti b,#fine,#fine input,#fine .medio{font-
 #bagna.ora{color:var(--arancio)}@media(hover:hover){#bagna:enabled:hover,#pausa:not(.spenta):hover,.testo:hover{color:var(--arancio)}}
 
 #lato{display:contents}
-@media(max-width:899px){main:not([data-v=gioco]):not([data-v=sito]) #scena{display:none}}
+/* sul tablet il disegno ha la misura del computer, come nella home */
+@media(min-width:601px) and (max-width:899px){#scena{height:315px}#conti:not([hidden]){width:520px;margin-inline:auto}}
+/* nel racconto non ci sono i contatori sopra: il disegno resta alla stessa altezza della home, non scende */
+@media(max-width:899px){main[data-v=sito],main[data-v=intro]{padding-top:0}}
 @media(min-width:900px){
 main{flex:none;display:block;position:relative;width:100%;height:440px;padding:0}
 /* al clic il disegno scivola una volta sola di 56px a sinistra, così disegno e testo insieme stanno centrati sul logo; poi non si muove più */
@@ -233,7 +236,7 @@ export function avviaGioco(box) {
   // l'unica regola del disegno che sta fuori da animazione.js: sul telefono, in pausetta, la bassina rimasta sola va al centro
   if (!document.getElementById('gioco-30-ore-stile')) {
     const st = document.createElement('style'); st.id = 'gioco-30-ore-stile';
-    st.textContent = '.gioco-30-ore>svg .cm-bassina{transition:transform .6s cubic-bezier(.4,0,.2,1)}@media(max-width:899px){.gioco-30-ore>svg.cm-pausetta .cm-bassina{transform:translateX(-180px)}}@media(prefers-reduced-motion:reduce){.gioco-30-ore>svg .cm-bassina{transition:none}}';
+    st.textContent = '[data-caramelle]{-webkit-tap-highlight-color:transparent}[data-caramelle]:focus{outline:0}[data-caramelle]:focus-visible{outline:3px solid #ff6100;outline-offset:3px}.gioco-30-ore>svg .cm-bassina{transition:transform .6s cubic-bezier(.4,0,.2,1)}@media(max-width:899px){.gioco-30-ore>svg.cm-pausetta .cm-bassina{transform:translateX(-180px)}}@media(prefers-reduced-motion:reduce){.gioco-30-ore>svg .cm-bassina{transition:none}}';
     document.head.append(st);
   }
 
@@ -360,10 +363,10 @@ export function avviaGioco(box) {
   // cambio di schermata: svaniscono contatori e testo, poi fa() compone la schermata nuova, che compare.
   // Mentre svanisce non si tocca niente (inert); se nel frattempo arriva un altro cambio, vale l'ultimo
   let cambio = null;
+  const viste = () => [$('conti'), $('intro'), $('gioco'), F].filter(e => !e.hidden);
   const sfuma = fa => {
     if (secco()) return fa();
     if (cambio) { cambio.fa = fa; return; }
-    const viste = () => [$('conti'), $('intro'), $('gioco'), F].filter(e => !e.hidden);
     const prima = viste(); cambio = { fa }; ospite.inert = true; prima.forEach(svanisce);
     setTimeout(() => { const f = cambio.fa; cambio = null; ospite.inert = false; prima.forEach(pulito); f(); viste().forEach(e => appare(e)); }, VIA);
   };
@@ -379,11 +382,13 @@ export function avviaGioco(box) {
   const vedi = i => {
     if (i === 'sito') { aggiornaDisegno(); if (ospite.hidden) $('main').dataset.v = 'sito'; else torna(); return; }
     // appena aperto il disegno parte dal centro e scivola a sinistra
-    if (mostraGioco(true)) { $('main').dataset.v = 'sito'; void ospite.offsetWidth; }
+    const aperto = mostraGioco(true); if (aperto) { $('main').dataset.v = 'sito'; void ospite.offsetWidth; }
     $('main').dataset.v = i;
     for (const x of ['intro', 'gioco', 'fine']) $(x).hidden = x !== i;
     $('conti').hidden = false; $('conti').className = i === 'gioco' ? 'flusso' : ''; sonno(); $('tempo').classList.remove('ora'); F.style.paddingTop = '';
     aggiornaDisegno();
+    // all'ingresso il disegno resta dov'è e il testo compare piano, come i blocchi del racconto
+    if (aperto && !matchMedia('(prefers-reduced-motion:reduce)').matches) queueMicrotask(() => viste().forEach(e => appare(e, 150)));
   };
   // il richiamo quando i confetti sono asciutti: una campanella lontana, un tocco solo
   const campanella = (a, o, t) => [[1, .16, 1.8], [2.01, .05, 1.1], [2.76, .035, .7], [5.4, .008, .25]].forEach(([m, v, l]) => { const s = a.createOscillator(), g = a.createGain(); s.frequency.value = 523 * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0005, t + l); s.connect(g).connect(o); s.start(t); s.stop(t + l + .05); });
@@ -393,11 +398,11 @@ export function avviaGioco(box) {
   // il racconto iniziale: un blocco alla volta, a tempo di lettura. Tocco, barra o freccia destra: avanti; freccia sinistra: indietro
   const BLOCCHI = ['È venuto il momento di metterti alla prova e *produrre i tuoi primi confetti*.\nTi serviranno una bassina, acqua, zucchero, mandorle e un po’ di pazienza.',
     'Tutto ciò che è ricoperto da una sottile crosta di zucchero è un confetto.\nI confetti più conosciuti sono quelli con la *mandorla* all’interno.',
-    'Il tuo primo lotto sarà proprio le *Ghiaie*, il confetto di CaraMelle con all’interno le mandorle del *Consorzio della Mandorla Piemontese*.',
+    'Il tuo primo lotto saranno proprio le *Ghiaie*, il confetto di CaraMelle con all’interno le mandorle del *Consorzio della Mandorla Piemontese*.',
     'Per farli mettiamo in bassina 5 chili di *rotti di mandorla*.\nA CaraMelle piace usare le mandorle che in sgusciatura si rompono e sarebbero destinate a diventare farina.\n*Tranquillo, per te non cambia nulla!*',
     'Per fare la crosta di zucchero devi bagnare le mandorle *ogni 7 minuti* con una soluzione di acqua e zucchero.\nAsciugando, l’acqua evaporerà lasciando solo un sottile strato di zucchero.',
     'Sei pronto?\nPer ottenere una buona copertura di zucchero ci vogliono all’incirca *30 ore*, ma non preoccuparti, premi *Pausetta* se vuoi fermarti a riposare.',
-    'P.S Prima di chiudere la pagina *premi Pausetta*, ritroverai i confetti dove li hai lasciati.\nSe la confetteria ti ha stufato non c’è problema, chiudi la pagina.']; // a capo = frase nuova, con un piccolo spazio
+    'P.S. Prima di chiudere la pagina *premi Pausetta*, ritroverai i confetti dove li hai lasciati.\nSe la confetteria ti ha stufato non c’è problema, chiudi la pagina.']; // a capo = frase nuova, con un piccolo spazio
   const BLOCCHI_EN = ['The time has come to put yourself to the test and *make your first confetti*.\nYou’ll need a coating pan, water, sugar, almonds and a little patience.',
     'Anything covered in a thin crust of sugar is a confetto.\nThe best-known confetti have an *almond* inside.',
     'Your first batch will be *Ghiaie*, CaraMelle’s confetti with almonds from the *Consorzio della Mandorla Piemontese* inside.',
@@ -509,7 +514,7 @@ export function avviaGioco(box) {
     const attendi = !S.pausa && m > 0 && Date.now() < aspetta, troppo = !S.pausa && S.versate > TROPPE && m > 0 && Date.now() < prestoFino,
       // ha bagnato prima del tempo, ma non ancora troppo: gli si spiega che il tasto deve tornare arancione
       presto = !S.pausa && S.versate > 1 && !troppo && m > 0 && Date.now() < prestoFino,
-      r = attendi ? T('Ora non puoi fare pausa! Aspetta che i confetti asciughino') : S.pausa ? T('I confetti non si finiranno da soli, quando preferisci si può riprendere') : troppo ? T('Son troppo bagnati, si asciugheranno in più tempo!') : presto ? T('Aspetta 7 minuti prima di bagnare. Il tasto tornerà arancione') : T('Bagnate rimanenti: ') + (TOT - S.n);
+      r = attendi ? T('Ora non puoi fare pausa! Aspetta che i confetti asciughino.') : S.pausa ? T('I confetti non si finiranno da soli: quando preferisci, si può riprendere.') : troppo ? T('Son troppo bagnati, si asciugheranno in più tempo!') : presto ? T('Aspetta 7 minuti prima di bagnare. Il tasto tornerà arancione.') : T('Bagnate rimanenti: ') + (TOT - S.n);
     $('pausa').classList.toggle('spenta', !S.pausa && m > 0);
     avviso({ r, tipo: attendi ? 'attendi' : S.pausa ? 'pausa' : troppo ? 'troppo' : presto ? 'presto' : 'conto', peso: troppo ? 700 : '', lungo: S.pausa || attendi || presto, riposo: S.pausa, spenta: attendi });
     b.classList.toggle('ora', ora); $('tempo').classList.toggle('ora', ora); b.style.opacity = S.pausa || fine ? .35 : 1; $('parola').style.setProperty('--m', S.n || !S.daCapo ? 1 - m / attesa() : 0);
@@ -604,8 +609,8 @@ export function avviaGioco(box) {
     $('prosegui')?.remove(); ferma(); vedi('fine'); $('conti').hidden = true; F.style.paddingTop = '24px'; F.replaceChildren();
     const h = metti('p', T('Qualcosa non torna')); h.style.fontWeight = 700; h.classList.add('titolo');
     poi(1, righe(T('Le scorciatoie non sempre portano dove dovrebbero.'), 'piccolo'));
-    poi(2.2, righe(T('Mi spiace ma c’è una discrepanza con il tempo che hai impiegato.'), 'piccolo'));
-    poi(3.4, righe(T('Se ti va di riprovare non esitare a farlo'), 'piccolo')).classList.add('ultima');
+    poi(2.2, righe(T('Mi spiace, ma c’è una discrepanza con il tempo che hai impiegato.'), 'piccolo'));
+    poi(3.4, righe(T('Se ti va di riprovare, non esitare a farlo.'), 'piccolo')).classList.add('ultima');
     dimentica(); scorda();
   };
   // la freccia di Proviamo!, anche qui: si colora mentre si legge, poi si va avanti da soli. Tocco, barra o freccia destra: subito
@@ -621,7 +626,7 @@ export function avviaGioco(box) {
   const regaloSubito = () => {
     ferma(); F.classList.remove('firmato'); F.replaceChildren();
     const ti = metti('p', 'COTILLON!'); ti.style.fontWeight = 700; ti.classList.add('titolo');
-    poi(.8, righe(T('Mi fa piacere farti provare\nciò per cui hai così duramente lavorato'), 'piccolo'));
+    poi(.8, righe(T('Mi fa piacere farti provare\nciò per cui hai così duramente lavorato.'), 'piccolo'));
     const f = poi(2, metti('form')), C = [['d-nome', T('Nome e cognome'), 'name', 80], ['d-via', T('Indirizzo'), 'street-address', 120], ['d-cap', T('CAP'), 'postal-code', 12], ['d-citta', T('Città'), 'address-level2', 60], ['d-tel', T('Telefono'), 'tel', 25]];
     f.innerHTML = '<div class="dati">' + C.map(([i, t, c, m]) => `<input id="${i}" placeholder="${t}" aria-label="${t}" autocomplete="${c}" maxlength="${m}" required${i === 'd-tel' ? ' type="tel"' : ''}>`).join('') + '</div><button class="testo spenta"><span>' + T('Spediscimi qui il premio') + '</span></button>';
     f.noValidate = true;
