@@ -2,9 +2,9 @@
 // 30 ore di confetti — IL GIOCO
 //
 // Si accende da index.html (GIOCO_ACCESO): spento, questo file non viene
-// nemmeno scaricato. Vive al posto della Lottie in cima alla home
-// (#lottieTop): la Lottie resta lì e fa da porta d'ingresso, un clic e
-// compare il gioco.
+// nemmeno scaricato. Vive in cima alla home (#lottieTop), dove gira
+// l'animazione del sito (animazione.js): l'animazione fa da porta
+// d'ingresso, un clic e compare il gioco con lo stesso disegno.
 //
 // Tutto il gioco sta dentro uno shadow DOM: i suoi stili (main, b, #fine…)
 // non toccano il sito e quelli del sito non toccano lui. I caratteri sono
@@ -12,7 +12,8 @@
 //
 // File:
 //   gioco.js   regole, tempi, testi, salvataggi (questo)
-//   disegno.js il disegno: riceve solo lo stato, si sostituisce per intero
+//   animazione.js il disegno (Simona e la bassina): il gioco gli dice solo
+//              lo stato e quando versare. Non si tocca da qui
 //   server.js  la coda verso il foglio Google, che regge i buchi di rete
 //   backend/   il codice Apps Script del foglio
 //
@@ -20,7 +21,6 @@
 // ?vel=210 li fa durare 2 secondi. Dal sito vero il parametro è ignorato.
 // ═══════════════════════════════════════════════════════════════
 
-import { creaDisegno } from './disegno.js';
 import { creaServer, rnd } from './server.js';
 
 // L'indirizzo del backend (Apps Script pubblicato come app web).
@@ -195,7 +195,7 @@ const HTML = `
 <div class="radice">
 <header id="conti"><div id="tempo"><b id="ore" title="${T('Ore di lavoro')}">0 h</b><span class="u"><svg viewBox="0 0 720 720" role="img" aria-label="${T('Ore di lavoro')}" fill="none" stroke="currentColor" stroke-width="45"><circle cx="360" cy="360" r="337.5"/><path d="M360 160V372L510 462"/></svg></span></div><div id="sonno" hidden><b id="fermo" title="${T('Tempo in pausetta')}">0</b><span class="u"><svg viewBox="0 0 720 720" role="img" aria-label="${T('Tempo in pausetta')}" fill="none" stroke="currentColor" stroke-width="45" stroke-linecap="round" stroke-linejoin="round"><path d="M310 142A277 277 0 1 0 577 480A222 222 0 0 1 310 142Z"/><path d="M400 205H530L400 345H530M600 40H697L600 145H697"/></svg></span></div><div id="conto" hidden><b id="manca" title="${T('Tempo alla prossima bagnata')}">0:00:00</b><span class="u"><svg viewBox="0 0 720 720" role="img" aria-label="${T('Tempo alla prossima bagnata')}" fill="none" stroke="currentColor" stroke-width="45" stroke-linecap="round" stroke-linejoin="round"><path d="M150 45H570M150 675H570M210 45C210 250 330 300 330 360C330 420 210 470 210 675M510 45C510 250 390 300 390 360C390 420 510 470 510 675M270 620Q360 540 450 620"/></svg></span></div><b id="zucchero" title="${T('Zucchero versato')}">0</b><span class="u"><svg class="zolla" viewBox="0 0 720 720" role="img" aria-label="${T('Zucchero versato')}"><path d="M360 24L654 176V506L360 658L66 506V176ZM66 176L360 328L654 176M360 328V658" fill="none" stroke="currentColor" stroke-width="38" stroke-linejoin="round" stroke-linecap="round"/><g fill="currentColor"><circle cx="360" cy="128" r="29"/><circle cx="250" cy="196" r="29"/><circle cx="436" cy="218" r="29"/><circle cx="138" cy="316" r="29"/><circle cx="232" cy="428" r="29"/><circle cx="140" cy="470" r="29"/><circle cx="580" cy="300" r="29"/><circle cx="490" cy="400" r="29"/><circle cx="584" cy="462" r="29"/><circle cx="62" cy="640" r="29"/><circle cx="560" cy="664" r="29"/><circle cx="676" cy="612" r="29"/></g></svg></span></header>
 <main id="main" data-v="sito">
-<div id="scena"></div>
+<div id="scena"><slot></slot></div>
 <div id="lato">
 <section id="intro" hidden>
 <div id="testo"><h2>${T('PROVIAMO!')}</h2>
@@ -213,8 +213,11 @@ const HTML = `
 
 export function avviaGioco(box) {
   if (!box || box.dataset.gioco) return;
+  // il disegno è quello dell'animazione del sito: animazione.js lo monta in [data-caramelle]
+  const casa = box.querySelector('[data-caramelle]');
+  if (!casa) return;
+  if (!casa.caramelle) { if (document.readyState !== 'complete') addEventListener('load', () => avviaGioco(box), { once: true }); return; }
   box.dataset.gioco = '1';
-  const lottie = box.querySelector('dotlottie-wc');
   const ospite = document.createElement('div');
   ospite.className = 'gioco-30-ore';
   ospite.hidden = true;
@@ -223,23 +226,47 @@ export function avviaGioco(box) {
   R.innerHTML = `<style>${CSS}</style>${HTML}`;
   const $ = i => R.getElementById(i);
   const server = creaServer(INDIRIZZO.includes('_INDIRIZZO_DA_METTERE') ? '' : INDIRIZZO);
-  const disegno = creaDisegno($('scena'));
-
-  // la Lottie diventa la porta del gioco: cliccabile e raggiungibile da tastiera
-  box.style.pointerEvents = 'auto';
-  if (lottie) {
-    lottie.style.cursor = 'pointer';
-    lottie.setAttribute('role', 'button'); lottie.setAttribute('tabindex', '0'); lottie.setAttribute('aria-label', T('Prova a fare i confetti'));
-    lottie.addEventListener('click', () => entra());
-    lottie.addEventListener('keydown', e => { if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); entra(); } });
+  // Il disegno: animazione.js cerca i suoi pezzi nella pagina (document.getElementById), quindi il suo svg
+  // non entra mai nello shadow DOM. A gioco aperto passa dentro l'ospite e lo shadow DOM lo mostra al posto
+  // dello <slot> in #scena; a gioco chiuso torna in [data-caramelle]. È sempre lo stesso svg: niente da far combaciare
+  const disegno = casa.caramelle, svg = disegno.svg;
+  // l'unica regola del disegno che sta fuori da animazione.js: sul telefono, in pausetta, la bassina rimasta sola va al centro
+  if (!document.getElementById('gioco-30-ore-stile')) {
+    const st = document.createElement('style'); st.id = 'gioco-30-ore-stile';
+    st.textContent = '.gioco-30-ore>svg .cm-bassina{transition:transform .6s cubic-bezier(.4,0,.2,1)}@media(max-width:899px){.gioco-30-ore>svg.cm-pausetta .cm-bassina{transform:translateX(-180px)}}@media(prefers-reduced-motion:reduce){.gioco-30-ore>svg .cm-bassina{transition:none}}';
+    document.head.append(st);
   }
-  // il gioco occupa tutta la larghezza della pagina, centrato sul logo:
-  // finché è aperto il riquadro della Lottie perde il suo scarto ottico e il limite di larghezza
+
+  // l'animazione diventa la porta del gioco: cliccabile e raggiungibile da tastiera
+  box.style.pointerEvents = 'auto';
+  casa.style.cursor = 'pointer';
+  casa.setAttribute('role', 'button'); casa.setAttribute('tabindex', '0'); casa.setAttribute('aria-label', T('Prova a fare i confetti'));
+  casa.addEventListener('click', () => entra());
+  casa.addEventListener('keydown', e => { if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); entra(); } });
+  // il suggerimento: un dito che tocca la bassina, sopra l'animazione (prova, si vede solo dove gira il gioco).
+  // Sta dentro [data-caramelle], quindi sparisce da solo quando si apre il gioco. Non prende i clic
+  const dito = document.createElement('img');
+  dito.src = new URL('freccia.svg', import.meta.url).href; dito.alt = ''; dito.setAttribute('aria-hidden', 'true');
+  dito.style.cssText = 'position:absolute;z-index:2;width:40px;height:auto;pointer-events:none';
+  casa.style.position = 'relative'; casa.append(dito);
+  // la punta del dito (30,30 su 104) va sul fianco destro della bassina, a metà altezza
+  const metteDito = () => {
+    const b = document.getElementById('cm-bassina'); if (!b || ospite.hidden === false) return;
+    const r = b.getBoundingClientRect(), c = casa.getBoundingClientRect(); if (!r.width) return;
+    dito.style.left = Math.round(r.left - c.left + r.width * .78 - 40 * 30 / 104) + 'px';
+    dito.style.top = Math.round(r.top - c.top + r.height * .55 - 40 * 30 / 104) + 'px';
+  };
+  addEventListener('resize', metteDito); requestAnimationFrame(metteDito);
+  // il gioco occupa tutta la larghezza della pagina, centrato sul logo
   const apriRiquadro = si => {
-    box.style.transform = si ? 'none' : ''; box.style.maxWidth = si ? 'none' : '';
     const pad = parseFloat(getComputedStyle(box.parentElement).paddingLeft) || 0;
     ospite.style.margin = si ? `0 -${pad}px` : '';
   };
+  // inquadratura: nel sito la scena intera (sotto i 600px solo Simona e la bassina, come fa animazione.js);
+  // nel gioco la scena intera da 900px in su, sotto solo Simona e la bassina
+  const stretto = matchMedia('(max-width:600px)'), ampio = matchMedia('(min-width:900px)');
+  const inquadra = () => { const tutta = ospite.hidden ? !stretto.matches : ampio.matches; svg.setAttribute('viewBox', `278.85 143.78 ${tutta ? 1825.6 : 1068.9} 1059.4`); disegno.stretto(stretto.matches); };
+  stretto.addEventListener('change', inquadra); ampio.addEventListener('change', inquadra);
 
   const visibile = { si: false };
   new IntersectionObserver(v => { visibile.si = v[0].isIntersecting; }).observe(ospite);
@@ -284,19 +311,22 @@ export function avviaGioco(box) {
 
   // cosa vede il disegno: lo stato, nient'altro
   const statoDisegno = () => {
+    if (S.fase === 'sito') return 'apertura';
     if (S.fase === 'zuppa') return 'zuppa';
     if (S.fase === 'fine') return 'finito';
     if (S.fase === 'gioco') return S.pausa ? 'pausetta' : manca() > 0 ? 'asciuga' : 'attesa';
-    return 'attesa';
+    return 'fermo';
   };
   const aggiornaDisegno = () => disegno.stato(statoDisegno());
 
-  // la porta: la Lottie del sito o il gioco, mai tutti e due
+  // la porta: l'animazione del sito o il gioco, mai tutti e due. Il disegno passa dall'una all'altro
   const mostraGioco = si => {
     if (si === !ospite.hidden) return false;
-    if (lottie) lottie.style.display = si ? 'none' : '';
+    (si ? ospite : casa).append(svg);
+    casa.style.display = si ? 'none' : '';
     apriRiquadro(si);
     ospite.hidden = !si;
+    inquadra(); if (!si) requestAnimationFrame(metteDito);
     return true;
   };
   const vedi = i => {
@@ -354,7 +384,7 @@ export function avviaGioco(box) {
     if (e.key === 'ArrowLeft') racconta(blocco - 1);
   });
 
-  // l'apertura: la Lottie del sito. Un clic e al suo posto compare il gioco
+  // l'apertura: l'animazione del sito. Un clic e al suo posto compare il gioco
   const sito = () => { ferma(); S = nuovo(); S.fase = 'sito'; vedi('sito'); };
   const entra = () => { if (S.fase === 'sito') { apriAudio(); riapri(); } };
 
@@ -380,7 +410,7 @@ export function avviaGioco(box) {
       // «Aspetta 7 minuti…» una volta sola per lotto; «Son troppo bagnati» a ogni bagnata di troppo, così è chiaro che si va verso la zuppa
       if (troppi || !S.vistoPresto) { S.vistoPresto = true; prestoFino = Date.now() + 5000; }
     }
-    disegno.stato('versa'); if (S.versate > ZUPPA) return zuppa(); disegna();
+    disegno.versa(); if (S.versate > ZUPPA) return zuppa(); disegna();
   };
   // più di 10 bagnate di fila: è una zuppa. Il testo prende il posto dei pulsanti, dopo 5 secondi si riparte da capo con "Ricominciamo"
   const zuppa = () => {
