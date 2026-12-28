@@ -236,7 +236,7 @@ export function avviaGioco(box) {
   // l'unica regola del disegno che sta fuori da animazione.js: sul telefono, in pausetta, la bassina rimasta sola va al centro
   if (!document.getElementById('gioco-30-ore-stile')) {
     const st = document.createElement('style'); st.id = 'gioco-30-ore-stile';
-    st.textContent = '[data-caramelle]{-webkit-tap-highlight-color:transparent}[data-caramelle]:focus{outline:0}[data-caramelle]:focus-visible{outline:3px solid #ff6100;outline-offset:3px}.gioco-30-ore>svg .cm-bassina{transition:transform .6s cubic-bezier(.4,0,.2,1)}@media(max-width:899px){.gioco-30-ore>svg.cm-pausetta .cm-bassina{transform:translateX(-180px)}}@media(prefers-reduced-motion:reduce){.gioco-30-ore>svg .cm-bassina{transition:none}}';
+    st.textContent = '[data-caramelle],[data-caramelle] *,.gioco-30-ore,.gioco-30-ore>svg{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-caramelle]:focus{outline:0}[data-caramelle]:focus-visible{outline:3px solid #ff6100;outline-offset:3px}.gioco-30-ore>svg .cm-bassina{transition:transform .6s cubic-bezier(.4,0,.2,1)}@media(max-width:899px){.gioco-30-ore>svg.cm-pausetta .cm-bassina{transform:translateX(-180px)}}@media(prefers-reduced-motion:reduce){.gioco-30-ore>svg .cm-bassina{transition:none}}';
     document.head.append(st);
   }
 
@@ -271,8 +271,31 @@ export function avviaGioco(box) {
   // inquadratura: nel sito la scena intera (sotto i 600px solo Simona e la bassina, come fa animazione.js);
   // nel gioco la scena intera da 900px in su, sotto solo Simona e la bassina
   const stretto = matchMedia('(max-width:600px)'), ampio = matchMedia('(min-width:900px)');
-  const inquadra = () => { const tutta = ospite.hidden ? !stretto.matches : ampio.matches; svg.setAttribute('viewBox', `278.85 143.78 ${tutta ? 1825.6 : 1068.9} 1059.4`); disegno.stretto(stretto.matches); };
+  // sul tablet, entrando nel gioco, la scena si stringe piano su Simona e la bassina mentre le ceste svaniscono (niente salto)
+  let giro = 0;
+  const inquadra = piano => {
+    disegno.stretto(stretto.matches);
+    stringi((ospite.hidden ? !stretto.matches : ampio.matches) ? 1825.6 : 1068.9, piano === true);
+  };
+  const stringi = (w, piano) => {
+    const da = svg.viewBox.baseVal.width || w, metti = x => svg.setAttribute('viewBox', `278.85 143.78 ${x} 1059.4`);
+    cancelAnimationFrame(giro);
+    if (!piano || Math.abs(da - w) < 1 || matchMedia('(prefers-reduced-motion:reduce)').matches) return metti(w);
+    const t0 = performance.now(), D = 800;
+    const passo = t => { const k = Math.min(1, (t - t0) / D), e = k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; metti(da + (w - da) * e); if (k < 1) giro = requestAnimationFrame(passo); };
+    giro = requestAnimationFrame(passo);
+  };
   stretto.addEventListener('change', inquadra); ampio.addEventListener('change', inquadra);
+  // sotto i 900px, quando cambia quel che sta sopra o sotto il disegno, disegno e pagina scorrono piano al posto nuovo invece di saltare
+  const scorre = fa => {
+    if (largo.matches || matchMedia('(prefers-reduced-motion:reduce)').matches) return fa();
+    const y0 = svg.getBoundingClientRect().top, h0 = box.getBoundingClientRect().height;
+    for (const e of [box, $('scena')]) e.getAnimations().forEach(a => { if (a.id === 'scorre') a.cancel(); });
+    fa();
+    const y1 = svg.getBoundingClientRect().top, h1 = box.getBoundingClientRect().height, piano = { duration: 600, easing: 'cubic-bezier(.4,0,.2,1)', id: 'scorre' };
+    if (!ospite.hidden && Math.abs(y1 - y0) > 1) $('scena').animate([{ transform: `translateY(${y0 - y1}px)` }, { transform: 'none' }], piano);
+    if (Math.abs(h1 - h0) > 1) box.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], piano);
+  };
 
   const visibile = { si: false };
   new IntersectionObserver(v => { visibile.si = v[0].isIntersecting; }).observe(ospite);
@@ -333,22 +356,23 @@ export function avviaGioco(box) {
     casa.style.display = si ? 'none' : '';
     apriRiquadro(si);
     ospite.hidden = !si;
-    inquadra(); if (!si) requestAnimationFrame(metteDito);
+    inquadra(si); if (!si) requestAnimationFrame(metteDito);
     return true;
   };
   // il ritorno all'animazione è delicato come la comparsa dei testi: su computer il testo svanisce mentre il disegno
   // torna al centro e le ceste ricompaiono; sul telefono il gioco svanisce e l'animazione riappare. Poi il disegno torna a casa
   const torna = (() => {
     let t = 0;
-    const pulisci = () => { for (const e of [$('lato'), $('scena'), ospite]) { e.style.transition = ''; e.style.opacity = ''; e.style.transform = ''; } ospite.style.pointerEvents = ''; };
+    const pulisci = () => { for (const e of [$('lato'), $('scena'), ospite, $('conti'), $('intro'), $('gioco'), F]) { e.style.transition = ''; e.style.opacity = ''; e.style.transform = ''; } ospite.style.pointerEvents = ''; };
     const f = () => {
       clearTimeout(t); const D = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 800;
       ospite.style.pointerEvents = 'none';
       if (largo.matches) { $('lato').style.transition = `opacity ${D}ms ease`; $('lato').style.opacity = 0; $('scena').style.transform = 'none'; }
-      else { ospite.style.transition = `opacity ${D}ms ease`; ospite.style.opacity = 0; }
+      // sotto i 900px svanisce solo il testo: il disegno resta, e sul tablet si riallarga piano mentre tornano le ceste
+      else { for (const e of viste()) { e.style.transition = `opacity ${D}ms ease`; e.style.opacity = 0; } if (!stretto.matches) stringi(1825.6, D > 0); }
       t = setTimeout(() => {
-        mostraGioco(false); $('main').dataset.v = 'sito'; pulisci();
-        if (D) { if (!largo.matches) casa.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D, easing: 'ease' }); dito.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D, easing: 'ease' }); }
+        scorre(() => { mostraGioco(false); $('main').dataset.v = 'sito'; pulisci(); });
+        if (D) { dito.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D, easing: 'ease' }); }
       }, D);
     };
     f.ferma = () => { if (t) { clearTimeout(t); t = 0; pulisci(); } };
@@ -368,7 +392,7 @@ export function avviaGioco(box) {
     if (secco()) return fa();
     if (cambio) { cambio.fa = fa; return; }
     const prima = viste(); cambio = { fa }; ospite.inert = true; prima.forEach(svanisce);
-    setTimeout(() => { const f = cambio.fa; cambio = null; ospite.inert = false; prima.forEach(pulito); f(); viste().forEach(e => appare(e)); }, VIA);
+    setTimeout(() => { const f = cambio.fa; cambio = null; ospite.inert = false; prima.forEach(pulito); scorre(f); viste().forEach(e => appare(e)); }, VIA);
   };
   // due cose che si danno il cambio nello stesso posto (i pulsanti e la zuppa, la clessidra e la luna): una svanisce, poi l'altra compare.
   // Per le righe dei contatori (display:contents) si sfumano i figli
@@ -438,7 +462,7 @@ export function avviaGioco(box) {
 
   // l'apertura: l'animazione del sito. Un clic e al suo posto compare il gioco
   const sito = () => { ferma(); S = nuovo(); S.fase = 'sito'; vedi('sito'); };
-  const entra = () => { if (S.fase === 'sito') { apriAudio(); riapri(); } };
+  const entra = () => { if (S.fase === 'sito') { apriAudio(); scorre(riapri); } };
 
   // la bassina
   const gioco = () => { ferma(); soli = false; centra(); S.fase = 'gioco'; allinea(); vedi('gioco'); clearTimeout($('comandi')._scambio); clearTimeout($('zuppa')._scambio); clearTimeout(avvisoT); avvisoT = 0; $('mancano').textContent = ''; $('comandi').hidden = false; $('comandi').style.visibility = ''; $('zuppa').hidden = true; suonato = false; prima = Date.now(); disegna(); };
