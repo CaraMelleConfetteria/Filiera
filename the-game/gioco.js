@@ -243,7 +243,7 @@ export function avviaGioco(box) {
   casa.setAttribute('role', 'button'); casa.setAttribute('tabindex', '0'); casa.setAttribute('aria-label', T('Prova a fare i confetti'));
   casa.addEventListener('click', () => entra());
   casa.addEventListener('keydown', e => { if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); entra(); } });
-  // il suggerimento: un piccolo dito in basso a sinistra del disegno, accanto ai piedi di Simona. È un dettaglio, non un richiamo.
+  // il suggerimento: un piccolo dito sul vestito di Simona, vicino all'angolo in basso a sinistra, sopra la gamba. È un dettaglio, non un richiamo.
   // Sta dentro [data-caramelle], quindi sparisce da solo quando si apre il gioco. Non prende i clic
   const DITO = 20;
   const dito = document.createElement('img');
@@ -251,10 +251,11 @@ export function avviaGioco(box) {
   dito.style.cssText = `position:absolute;z-index:2;width:${DITO}px;height:auto;pointer-events:none`;
   casa.style.position = 'relative'; casa.append(dito);
   const metteDito = () => {
-    const f = svg.querySelector('.cm-simona'); if (!f || ospite.hidden === false) return;
+    const f = document.getElementById('cm-vestito'); if (!f || ospite.hidden === false) return;
     const r = f.getBoundingClientRect(), c = casa.getBoundingClientRect(); if (!r.width) return;
-    dito.style.left = Math.round(r.left - c.left - DITO - 6) + 'px';
-    dito.style.top = Math.round(r.bottom - c.top - DITO * 110 / 104) + 'px';
+    // la punta del dito (30,30 su 104x110) va nell'orlo del vestito, poco dentro l'angolo
+    dito.style.left = Math.round(r.left - c.left + r.width * .2 - DITO * 30 / 104) + 'px';
+    dito.style.top = Math.round(r.top - c.top + r.height * .72 - DITO * 30 / 104) + 'px';
   };
   addEventListener('resize', metteDito); requestAnimationFrame(metteDito);
   // il gioco occupa tutta la larghezza della pagina, centrato sul logo
