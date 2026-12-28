@@ -118,6 +118,8 @@ section{width:100%;max-width:1040px}
 #frecce .no{opacity:0;visibility:hidden}
 .passa{color:var(--arancio);clip-path:inset(-1px -1px -1px 100%);transition:clip-path .35s cubic-bezier(.4,0,.2,1)!important}@media(hover:hover){.freccia:hover .passa{clip-path:inset(-1px);animation:riempi .35s cubic-bezier(.4,0,.2,1)}}@keyframes riempi{from{clip-path:inset(-1px 100% -1px -1px)}to{clip-path:inset(-1px)}}
 #frecce .due{grid-area:1/1;display:flex;gap:8px;justify-content:center;align-items:center;pointer-events:none}#frecce .due button{pointer-events:auto;white-space:nowrap}#accendi,#nograzie{transition:opacity .8s,color .2s}#accendi.attesa,#accendi.attesa+#nograzie{opacity:0;visibility:hidden}
+/* Iniziamo è sottolineato sempre, come Bagna quando si può bagnare: sottolineato vuol dire che si può toccare */
+#accendi span::after{transform:scaleX(1)}
 
 #fine{max-width:680px;padding-top:140px;font-size:clamp(21px,3.6vw,30px);font-weight:300;line-height:1.3}
 #fine p{text-wrap:balance}#fine>p+p{margin-top:.45em}#fine form,#fine .blocco{margin-top:22px}
