@@ -528,6 +528,18 @@
         max-width: 100%;
         height: 315px;
       }
+      .lottie-top [data-caramelle] {
+        min-height: 315px;
+      }
+    }
+    /* Il posto del disegno è tenuto da subito, prima che animazione.js lo
+       disegni: così logo e testo non scendono di colpo al caricamento.
+       Stessa altezza che animazione.js dà al disegno sul telefono. */
+    @media (max-width: 600px) {
+      .lottie-top [data-caramelle] {
+        min-height: min(46.5vh, 74vw - 24px, 427px);
+        min-height: min(46.5svh, 74vw - 24px, 427px);
+      }
     }
     /* Presentazione centrata: gli a capo sono decisi a mano nel testo
        (<br>), non lasciati al caso della larghezza dello schermo. */
