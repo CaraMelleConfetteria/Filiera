@@ -254,8 +254,10 @@ export function avviaGioco(box) {
     if (ospite.hidden === false) return;
     const k = svg.querySelector('.cm-ceste'), c = casa.getBoundingClientRect(), d = svg.getBoundingClientRect();
     const r = !stretto.matches && k ? k.getBoundingClientRect() : d; if (!r.width) return;
-    dito.style.left = Math.round(Math.min(r.right, d.right) - c.left - DITO) + 'px';
-    dito.style.top = Math.round(Math.max(r.top, d.top) - c.top - (r === d ? 0 : DITO + 10)) + 'px';
+    // sopra le ceste, spostato a occhio da Andrea: 1 cm a sinistra e 0,7 cm in alto (38 e 26 px). Sul telefono resta nell'angolo
+    const sopra = r !== d;
+    dito.style.left = Math.round(Math.min(r.right, d.right) - c.left - DITO - (sopra ? 38 : 0)) + 'px';
+    dito.style.top = Math.round(Math.max(r.top, d.top) - c.top - (sopra ? DITO + 10 + 26 : 0)) + 'px';
   };
   addEventListener('resize', metteDito); requestAnimationFrame(metteDito);
   // il gioco occupa tutta la larghezza della pagina, centrato sul logo
