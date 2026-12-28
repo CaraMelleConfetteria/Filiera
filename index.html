@@ -21,9 +21,6 @@
   <meta property="og:locale" content="it_IT" />
   <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-  <!-- Lettore Lottie: componente web, nessun lettore con barra e cursore.
-       type="module" lo rende differito, quindi non rallenta il primo disegno. -->
-  <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.9.4/dist/dotlottie-wc.js" type="module"></script>
 
   <!-- ═══════════════════════════════════════════════════════════════
        LINGUA — italiano e inglese, senza plugin e senza pagina doppia
@@ -504,45 +501,23 @@
       padding: 32px 24px 24px;
       text-align: center;
     }
-    /* Contenitore dell'animazione Lottie, in cima a tutto.
-       Finché è vuoto non esiste: niente spazio bianco in attesa. */
+    /* Contenitore dell'animazione in cima a tutto (animazione.js: Simona e
+       la bassina). La misura se la dà da sola, la stessa del gioco: qui non
+       si ridimensiona niente. Sotto i 900px occupa la larghezza della pagina.
+       Puramente decorativa: non deve cambiare il cursore né rubare i clic. */
     .lottie-top {
-      max-width: 342px;   /* 320 + 7% */
       margin: 0 auto 6px;
-      /* Puramente decorativo: non deve cambiare il cursore né rubare i clic. */
       pointer-events: none;
     }
-    .lottie-top:empty { display: none; }
-    .lottie-top dotlottie-wc {
-      display: block;
-      width: 100%;
-      /* 2600x1300 nel file sorgente: il rapporto esatto è 2:1. Dichiararlo
-         riserva lo spazio giusto prima che l'animazione carichi — e soprattutto
-         non lascia la fascia vuota che un quadrato aggiungeva sotto il disegno. */
-      aspect-ratio: 2 / 1;
-    }
-    /* Da tablet in su il doppio, lo stacco sotto resta stretto.
-       I 40px verso destra correggono il centraggio ottico: il peso del disegno
-       sta a sinistra, quindi il centro geometrico non è quello percepito.
-       Solo da 600px in su — su telefono lo spingerebbero oltre il bordo,
-       facendo comparire lo scorrimento orizzontale su tutta la pagina. */
-    @media (min-width: 600px) {
-      .lottie-top {
-        max-width: 685px;              /* 640 + 7% */
-        transform: translateX(20px);
-      }
-    }
-    /* Da 900px in su alta quanto il gioco «30 ore di confetti» (440px), così
-       quando il gioco prende il suo posto logo e pagina non si spostano.
-       Sotto i 900px il gioco sta in colonna e la Lottie resta com'era. */
+    /* Da 900px in su il riquadro resta alto 440px come prima, così il logo
+       non si sposta; il disegno (542x315) sta a 78px dall'alto, nella stessa
+       posizione che avrà nel gioco. */
     @media (min-width: 900px) {
       .lottie-top {
-        max-width: 880px;              /* 440 x 2 */
         height: 440px;
       }
-      .lottie-top dotlottie-wc {
-        height: 100%;
-        aspect-ratio: auto;
+      .lottie-top [data-caramelle] {
+        padding-top: 78px;
       }
     }
     /* Presentazione centrata: gli a capo sono decisi a mano nel testo
@@ -927,11 +902,11 @@
   </div>
 
   <header>
-    <!-- LOTTIE — decorativo: autoplay, in ciclo continuo, senza comandi.
-         pointer-events:none nel CSS lo rende insensibile al mouse. -->
+    <!-- ANIMAZIONE — decorativa, in ciclo continuo, senza comandi.
+         animazione.js disegna Simona e la bassina dentro [data-caramelle]. -->
     <div class="lottie-top" id="lottieTop">
-      <dotlottie-wc src="https://lottie.host/fa4d0f13-e59a-4dbc-b011-4a9fcf0297fd/8RaxC4ih9u.lottie"
-                    autoplay loop speed="0.85"></dotlottie-wc>
+      <div data-caramelle></div>
+      <script src="animazione.js" defer></script>
     </div>
     <div class="brand-logo">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 197.93 92.91" style="width:240px;height:auto;">
