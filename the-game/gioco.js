@@ -42,7 +42,7 @@ const EN = {
   'Bagna': 'Pour', 'Ricominciamo': 'Start again', 'Pausetta': 'Break', 'Riprendi': 'Resume', 'Bagnare': 'Pour',
   'Bagnate rimanenti: ': 'Pours left: ',
   'Tempo alla prossima bagnata': 'Time to the next pour',
-  'Aspetta 7 minuti prima di bagnare, quando il tasto tornerà arancione': 'Wait 7 minutes before pouring, when the button turns orange again',
+  'Aspetta 7 minuti prima di bagnare. Il tasto tornerà arancione': 'Wait 7 minutes before pouring. The button will turn orange again',
   'Ora non puoi fare pausa! Aspetta\u00a0che\u00a0i\u00a0confetti\u00a0asciughino': 'You can’t take a break now! Wait for the confetti to\u00a0dry',
   'I confetti non si finiranno da soli, quando preferisci si può riprendere': 'The confetti won’t finish themselves, resume whenever you like',
   'Son troppo bagnati, si\u00a0asciugheranno in più tempo!': 'They’re too wet, they’ll take longer to\u00a0dry!',
@@ -509,7 +509,7 @@ export function avviaGioco(box) {
     const attendi = !S.pausa && m > 0 && Date.now() < aspetta, troppo = !S.pausa && S.versate > TROPPE && m > 0 && Date.now() < prestoFino,
       // ha bagnato prima del tempo, ma non ancora troppo: gli si spiega che il tasto deve tornare arancione
       presto = !S.pausa && S.versate > 1 && !troppo && m > 0 && Date.now() < prestoFino,
-      r = attendi ? T('Ora non puoi fare pausa! Aspetta che i confetti asciughino') : S.pausa ? T('I confetti non si finiranno da soli, quando preferisci si può riprendere') : troppo ? T('Son troppo bagnati, si asciugheranno in più tempo!') : presto ? T('Aspetta 7 minuti prima di bagnare, quando il tasto tornerà arancione') : T('Bagnate rimanenti: ') + (TOT - S.n);
+      r = attendi ? T('Ora non puoi fare pausa! Aspetta che i confetti asciughino') : S.pausa ? T('I confetti non si finiranno da soli, quando preferisci si può riprendere') : troppo ? T('Son troppo bagnati, si asciugheranno in più tempo!') : presto ? T('Aspetta 7 minuti prima di bagnare. Il tasto tornerà arancione') : T('Bagnate rimanenti: ') + (TOT - S.n);
     $('pausa').classList.toggle('spenta', !S.pausa && m > 0);
     avviso({ r, tipo: attendi ? 'attendi' : S.pausa ? 'pausa' : troppo ? 'troppo' : presto ? 'presto' : 'conto', peso: troppo ? 700 : '', lungo: S.pausa || attendi || presto, riposo: S.pausa, spenta: attendi });
     b.classList.toggle('ora', ora); $('tempo').classList.toggle('ora', ora); b.style.opacity = S.pausa || fine ? .35 : 1; $('parola').style.setProperty('--m', S.n || !S.daCapo ? 1 - m / attesa() : 0);
