@@ -324,6 +324,7 @@ export function avviaGioco(box) {
 
   // la porta: l'animazione del sito o il gioco, mai tutti e due. Il disegno passa dall'una all'altro
   const mostraGioco = si => {
+    if (si) torna.ferma();
     if (si === !ospite.hidden) return false;
     (si ? ospite : casa).append(svg);
     casa.style.display = si ? 'none' : '';
@@ -332,8 +333,26 @@ export function avviaGioco(box) {
     inquadra(); if (!si) requestAnimationFrame(metteDito);
     return true;
   };
+  // il ritorno all'animazione è delicato come la comparsa dei testi: su computer il testo svanisce mentre il disegno
+  // torna al centro e le ceste ricompaiono; sul telefono il gioco svanisce e l'animazione riappare. Poi il disegno torna a casa
+  const torna = (() => {
+    let t = 0;
+    const pulisci = () => { for (const e of [$('lato'), $('scena'), ospite]) { e.style.transition = ''; e.style.opacity = ''; e.style.transform = ''; } ospite.style.pointerEvents = ''; };
+    const f = () => {
+      clearTimeout(t); const D = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 800;
+      ospite.style.pointerEvents = 'none';
+      if (largo.matches) { $('lato').style.transition = `opacity ${D}ms ease`; $('lato').style.opacity = 0; $('scena').style.transform = 'none'; }
+      else { ospite.style.transition = `opacity ${D}ms ease`; ospite.style.opacity = 0; }
+      t = setTimeout(() => {
+        mostraGioco(false); $('main').dataset.v = 'sito'; pulisci();
+        if (D) { if (!largo.matches) casa.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D, easing: 'ease' }); dito.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D, easing: 'ease' }); }
+      }, D);
+    };
+    f.ferma = () => { if (t) { clearTimeout(t); t = 0; pulisci(); } };
+    return f;
+  })();
   const vedi = i => {
-    if (i === 'sito') { mostraGioco(false); $('main').dataset.v = 'sito'; aggiornaDisegno(); return; }
+    if (i === 'sito') { aggiornaDisegno(); if (ospite.hidden) $('main').dataset.v = 'sito'; else torna(); return; }
     // appena aperto il disegno parte dal centro e scivola a sinistra
     if (mostraGioco(true)) { $('main').dataset.v = 'sito'; void ospite.offsetWidth; }
     $('main').dataset.v = i;
