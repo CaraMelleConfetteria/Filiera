@@ -353,7 +353,8 @@ export function avviaGioco(box) {
     if (S.fase === 'gioco') return S.pausa ? 'pausetta' : manca() > 0 ? 'asciuga' : 'attesa';
     return 'fermo';
   };
-  // cuffietta e musica solo se la Pausetta nasce dal bottone (ascolta, mai salvata). Chi ricarica trova Simona che dorme, in silenzio
+  // cuffietta e musica solo se la Pausetta nasce dal bottone, subito o quando si torna sul sito (vedi rientra).
+  // Chi ricarica trova Simona che dorme, in silenzio
   let ascolta = false;
   // alla prima bagnata la bassina parte vuota e i confetti entrano dall'alto. Quelli rimasti fermi a metà giro (dopo una zuppa)
   // restano invisibili finché non sono usciti dietro al bordo: da lì rientrano da soli, in alto
@@ -487,7 +488,7 @@ export function avviaGioco(box) {
 
   // l'apertura: l'animazione del sito. Un clic e al suo posto compare il gioco
   const sito = () => { ferma(); S = nuovo(); S.fase = 'sito'; vedi('sito'); };
-  const entra = () => { if (S.fase === 'sito') { apriAudio(); scorre(riapri); } };
+  const entra = () => { if (S.fase === 'sito') { apriAudio(); if (dalBottone(ritrova())) { musica.prepara(); musica.carica(); } scorre(() => riapri()); } };
 
   // la bassina
   const gioco = () => { ferma(); soli = false; centra(); S.fase = 'gioco'; allinea(); vedi('gioco'); clearTimeout($('comandi')._scambio); clearTimeout($('zuppa')._scambio); clearTimeout(avvisoT); avvisoT = 0; $('mancano').textContent = ''; $('comandi').hidden = false; $('comandi').style.visibility = ''; $('zuppa').hidden = true; suonato = false; prima = Date.now(); disegna(); };
@@ -601,14 +602,18 @@ export function avviaGioco(box) {
     } catch { return null; }
   };
   const ritrova = () => legge('sessionStorage') || legge('localStorage');
+  const dalBottone = l => !!l && l.fase === 'gioco' && l.pausa && !l.scheda; // Pausetta premuta, non nata lasciando la pagina
+  // dopo l'ultima bagnata chi se ne va su un altro indirizzo ha abbandonato il lotto. Chi ricarica no
+  const abbandona = () => { const l = legge('sessionStorage'); if (l && l.fase === 'gioco' && l.n >= TOT) try { sessionStorage.removeItem(LOTTO); } catch {} };
   // questa scheda era sul gioco quando è stata lasciata: ricaricando si rientra subito. Chi arriva da un link o dall'indirizzo trova la home
   // (la stessa domanda la fa index.html, per non mostrare la home mentre il gioco si carica)
   const DENTRO = 'caramelle-dentro';
   const eraDentro = () => { try { return sessionStorage.getItem(DENTRO) === '1'; } catch { return false; } };
   const ricaricata = () => performance.getEntriesByType?.('navigation')[0]?.type !== 'navigate' || !!document.wasDiscarded;
   const lascia = () => { try { S.fase === 'gioco' || S.fase === 'fine' ? sessionStorage.setItem(DENTRO, '1') : sessionStorage.removeItem(DENTRO); } catch {} if (S.fase === 'gioco') segna(); if (S.fase === 'gioco' && !S.pausa && S.n) scriviLotto('sessionStorage', { ...S, pausa: true, pausette: (S.pausette || 0) + 1, scheda: false }); else if (S.fase === 'gioco' && S.pausa) salva(); };
-  addEventListener('pagehide', lascia);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) lascia(); else if (S.fase === 'gioco' && !S.pausa) try { sessionStorage.removeItem(LOTTO); } catch {} });
+  let andata = false; // pagina lasciata: col tasto indietro torna visibile prima di pageshow, che deve ancora leggere il lotto
+  addEventListener('pagehide', () => { andata = true; lascia(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) lascia(); else if (!andata && S.fase === 'gioco' && !S.pausa) try { sessionStorage.removeItem(LOTTO); } catch {} });
   const pausa = () => {
     if (S.fase !== 'gioco' || !S.n || (S.n >= TOT && !S.pausa) || !libera()) return; if (!S.pausa && manca() > 0) { aspetta = Date.now() + 5000; disegna(); return; }
     S.pausa = ascolta = !S.pausa; delete S.scheda; if (S.L) server.evento(S.L, S.pausa ? 'pausa' : 'riprendi');
@@ -736,9 +741,9 @@ export function avviaGioco(box) {
   // 4. tra una schermata finale e l'altra il testo vecchio svanisce prima che arrivi il nuovo
   const elenco = () => sfuma(elencoSubito), nonTorna = () => sfuma(nonTornaSubito), regalo = () => sfuma(regaloSubito), coda = () => sfuma(codaSubito), grazie = () => sfuma(grazieSubito);
 
-  const riapri = () => {
+  const riapri = (cuffia = !subito) => {
     // niente da ritrovare (scheda chiusa senza pausetta, o primo arrivo): si riparte da zero, orologio e tentativi compresi
-    const l = ritrova(); if (!l) { dimentica(); return intro(); } S = l; ascolta = false; mostra.zuc = zucchero(); // in silenzio, e coi chili già giusti: in pausetta i contatori non salgono
+    const l = ritrova(); if (!l) { dimentica(); return intro(); } S = l; ascolta = cuffia && dalBottone(l); mostra.zuc = zucchero(); // chi aveva premuto Pausetta ritrova cuffietta e musica, chi ricarica il silenzio. Coi chili già giusti: in pausetta i contatori non salgono
     if (S.fase === 'fine') { allinea(); return S.verdetto === false ? nonTorna() : elenco(); }
     try { sessionStorage.removeItem(LOTTO); } catch {}
     if (S.dalla) { if (S.L) server.evento(S.L, 'pausa', {}, S.dalla); delete S.dalla; } // la pausetta è cominciata quando si è lasciata la pagina
@@ -746,12 +751,20 @@ export function avviaGioco(box) {
   };
   // chi ricarica o torna indietro mentre è nel gioco ci rientra subito, in Pausetta: bassina già ferma e Simona che dorme.
   // Il disegno riparte pulito da apertura e fermo, così animazione.js lo compone già addormentato
-  const rientra = () => {
+  // Chi aveva premuto Pausetta e torna sul sito, anche dopo aver chiuso tutto, la ritrova con la cuffietta già messa
+  const rientra = cuffia => {
     subito = true; ospite.classList.add('subito'); disegno.stato('apertura'); disegno.stato('fermo', false);
-    riapri(); subito = false; setTimeout(() => ospite.classList.remove('subito'), 150);
+    if (cuffia) { disegno.silenzio(true); disegno.stato('pausetta', false); } // passa dal sonno, dove ha già il pentolino: così con Riprendi lo ritira fuori dalla tasca
+    riapri(!!cuffia); if (cuffia) { for (let i = 0; i < 220; i++) disegno.quadro(.5); disegna(); } // la bassina è già ferma, la cuffietta già all'orecchio, e Riprendi è acceso
+    subito = false; setTimeout(() => ospite.classList.remove('subito'), 150);
   };
+  // dove si arriva aprendo la pagina: chi aveva premuto Pausetta di nuovo nel gioco con la cuffietta, chi ricarica nel gioco con Simona che dorme, gli altri sulla home
+  // (la stessa domanda la fa index.html, per non mostrare la home mentre il gioco si carica)
+  const arriva = (ricarico, resta = true) => { const l = ritrova(); !ricarico && dalBottone(l) ? rientra(true) : l && resta && eraDentro() ? rientra() : sito(); };
   // il tasto indietro del browser può riportare la pagina com'era
-  addEventListener('pageshow', e => { if (e.persisted) eraDentro() && ritrova() ? rientra() : sito(); });
-  eraDentro() && ricaricata() && ritrova() ? rientra() : sito();
+  addEventListener('pageshow', e => { andata = false; if (!e.persisted) return; abbandona(); arriva(false); });
+  const ricarico = performance.getEntriesByType?.('navigation')[0]?.type === 'reload' || !!document.wasDiscarded;
+  if (!ricarico) abbandona();
+  arriva(ricarico, ricaricata());
   segui();
 }

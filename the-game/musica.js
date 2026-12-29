@@ -48,13 +48,17 @@ export const creaMusica = () => {
     const p = pronto = { n: scegli(tutti), url: '', da: 0, stop: new AbortController() };
     try { const f = await fetch(new URL(p.n + '.mp3', CARTELLA), { signal: p.stop.signal }); if (!f.ok) return; const b = await f.blob(); p.da = await attacco(b); p.url = URL.createObjectURL(b); } catch {}
   };
+  // chi torna sul sito trova la cuffietta già messa, ma il browser può negare il suono finché non si tocca la pagina: allora parte al primo tocco
+  const GESTI = ['click', 'touchend', 'keydown'], zitti = () => GESTI.forEach(g => removeEventListener(g, tocco, true));
+  const tocco = e => { if (!vuole) return zitti(); if (e.composedPath().some(n => n.id === 'pausa')) return; parte(); }; // chi preme Riprendi non deve sentirla attaccare
+  const parte = () => { if (ora) a.play().then(zitti, e => { if (e.name === 'NotAllowedError') GESTI.forEach(g => addEventListener(g, tocco, true)); }); };
   let usato = '';
   const avanti = async () => {
     if (!pronto) carica(); await cerca(); if (!vuole || !pronto) return;
     const p = pronto; pronto = null; ora = p.n; 
     if (!p.url) p.stop.abort(); // rete lenta, non è ancora arrivato tutto: si ascolta mentre si scarica
     a.src = p.url || new URL(p.n + '.mp3', CARTELLA).href; if (usato) URL.revokeObjectURL(usato); usato = p.url;
-    a.volume = 1; if (p.da) a.currentTime = p.da; a.play().catch(() => {});
+    a.volume = 1; if (p.da) a.currentTime = p.da; parte();
   };
   a.addEventListener('timeupdate', () => { if (vuole && a.duration - a.currentTime < 20) carica(); }); // verso la fine si prepara il brano dopo
   a.addEventListener('ended', () => { if (vuole) avanti(); }); // finito un brano ne parte un altro
