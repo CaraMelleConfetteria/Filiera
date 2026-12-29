@@ -14,6 +14,7 @@
 //   gioco.js   regole, tempi, testi, salvataggi (questo)
 //   animazione.js il disegno (Simona e la bassina): il gioco gli dice solo
 //              lo stato e quando versare. Non si tocca da qui
+//   musica.js  i brani della pausetta, presi dalla cartella musica/
 //   server.js  la coda verso il foglio Google, che regge i buchi di rete
 //   backend/   il codice Apps Script del foglio
 //
@@ -22,6 +23,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { creaServer, rnd } from './server.js';
+import { creaMusica } from './musica.js';
 
 // L'indirizzo del backend (Apps Script pubblicato come app web).
 // Non è un segreto: chiunque visiti il sito lo vede comunque passare.
@@ -235,10 +237,11 @@ export function avviaGioco(box) {
   // non entra mai nello shadow DOM. A gioco aperto passa dentro l'ospite e lo shadow DOM lo mostra al posto
   // dello <slot> in #scena; a gioco chiuso torna in [data-caramelle]. È sempre lo stesso svg: niente da far combaciare
   const disegno = casa.caramelle, svg = disegno.svg;
-  // l'unica regola del disegno che sta fuori da animazione.js: sul telefono, in pausetta, la bassina rimasta sola va al centro
+  // Simona si mette la cuffietta: animazione.js avvisa quando far partire e fermare la musica
+  const musica = creaMusica(); disegno.musica = si => musica.suona(si);
   if (!document.getElementById('gioco-30-ore-stile')) {
     const st = document.createElement('style'); st.id = 'gioco-30-ore-stile';
-    st.textContent = '[data-caramelle],[data-caramelle] *,.gioco-30-ore,.gioco-30-ore>svg{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-caramelle]:focus{outline:0}[data-caramelle]:focus-visible{outline:3px solid #ff6100;outline-offset:3px}.gioco-30-ore>svg .cm-bassina{transition:transform .6s cubic-bezier(.4,0,.2,1)}@media(max-width:899px){.gioco-30-ore>svg.cm-pausetta .cm-bassina{transform:translateX(-180px)}}@media(prefers-reduced-motion:reduce){.gioco-30-ore>svg .cm-bassina{transition:none}}';
+    st.textContent = '[data-caramelle],[data-caramelle] *,.gioco-30-ore,.gioco-30-ore>svg{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-caramelle]:focus{outline:0}[data-caramelle]:focus-visible{outline:3px solid #ff6100;outline-offset:3px}';
     document.head.append(st);
   }
 
@@ -348,7 +351,8 @@ export function avviaGioco(box) {
     if (S.fase === 'gioco') return S.pausa ? 'pausetta' : manca() > 0 ? 'asciuga' : 'attesa';
     return 'fermo';
   };
-  const aggiornaDisegno = () => disegno.stato(statoDisegno());
+  // lotto nuovo: bassina ferma e vuota fino alla prima bagnata
+  const aggiornaDisegno = () => { disegno.stato(statoDisegno(), S.n === 0); if (S.n > 1) disegno.avviata(); };
 
   // la porta: l'animazione del sito o il gioco, mai tutti e due. Il disegno passa dall'una all'altro
   const mostraGioco = si => {
@@ -464,7 +468,7 @@ export function avviaGioco(box) {
 
   // l'apertura: l'animazione del sito. Un clic e al suo posto compare il gioco
   const sito = () => { ferma(); S = nuovo(); S.fase = 'sito'; vedi('sito'); };
-  const entra = () => { if (S.fase === 'sito') { apriAudio(); scorre(riapri); } };
+  const entra = () => { if (S.fase === 'sito') { apriAudio(); musica.prepara(); scorre(riapri); } };
 
   // la bassina
   const gioco = () => { ferma(); soli = false; centra(); S.fase = 'gioco'; allinea(); vedi('gioco'); clearTimeout($('comandi')._scambio); clearTimeout($('zuppa')._scambio); clearTimeout(avvisoT); avvisoT = 0; $('mancano').textContent = ''; $('comandi').hidden = false; $('comandi').style.visibility = ''; $('zuppa').hidden = true; suonato = false; prima = Date.now(); disegna(); };
@@ -586,7 +590,7 @@ export function avviaGioco(box) {
   const pausa = () => {
     if (S.fase !== 'gioco') return; if (!S.pausa && manca() > 0) { aspetta = Date.now() + 5000; disegna(); return; }
     S.pausa = !S.pausa; delete S.scheda; if (S.L) server.evento(S.L, S.pausa ? 'pausa' : 'riprendi');
-    if (S.pausa) { S.pausette = (S.pausette || 0) + 1; salva(); } else scorda(); apriAudio(); disegna();
+    if (S.pausa) { S.pausette = (S.pausette || 0) + 1; salva(); } else scorda(); apriAudio(); if (S.pausa) musica.prepara(); disegna();
   };
   $('bagna').onclick = e => { e.stopPropagation(); bagna(); }; $('pausa').onclick = pausa; $('scena').addEventListener('pointerdown', bagna);
   // in bassina la barra versa sempre, anche dopo un clic su un pulsante (i pulsanti si usano con Invio)
