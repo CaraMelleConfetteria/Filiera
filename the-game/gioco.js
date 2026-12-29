@@ -590,7 +590,10 @@ export function avviaGioco(box) {
   const oreTutte = () => ricordo.t + S.t, pauseTutte = () => ricordo.fermo + (S.fermo || 0), tentativi = () => ricordo.volte + 1;
   const scriviLotto = (dove, s) => { try { window[dove].setItem(LOTTO, JSON.stringify({ S: s, quando: Date.now() })); } catch {} };
   // la pausetta nata lasciando la pagina (S.scheda) vale solo per questa scheda: torna se si ricarica, non se si chiude e si riapre
-  const salva = () => { salvato = Date.now(); scriviLotto(S.scheda ? 'sessionStorage' : 'localStorage', S); };
+  const salva = () => { salvato = Date.now(); scriviLotto(S.scheda ? 'sessionStorage' : 'localStorage', S); try { scritto = !S.scheda && JSON.parse(localStorage.getItem(LOTTO))?.S.t === S.t; } catch { scritto = false; } };
+  // lo stesso lotto aperto in due schede: se un'altra scheda l'ha ripreso, questa non deve riscriverci sopra la pausetta vecchia
+  let scritto = false; // il browser ha davvero salvato (la memoria può essere negata o piena)
+  const altrove = () => { if (!scritto || S.scheda || S.fase !== 'gioco' || !S.pausa) return false; try { const l = JSON.parse(localStorage.getItem(LOTTO))?.S; return !l || l.fase !== 'gioco' || l.L !== S.L || l.t !== S.t; } catch { return false; } };
   const scorda = () => { for (const d of ['localStorage', 'sessionStorage']) try { window[d].removeItem(LOTTO); } catch {} };
   const legge = dove => {
     try {
@@ -610,12 +613,15 @@ export function avviaGioco(box) {
   const DENTRO = 'caramelle-dentro';
   const eraDentro = () => { try { return sessionStorage.getItem(DENTRO) === '1'; } catch { return false; } };
   const ricaricata = () => performance.getEntriesByType?.('navigation')[0]?.type !== 'navigate' || !!document.wasDiscarded;
-  const lascia = () => { try { S.fase === 'gioco' || S.fase === 'fine' ? sessionStorage.setItem(DENTRO, '1') : sessionStorage.removeItem(DENTRO); } catch {} if (S.fase === 'gioco') segna(); if (S.fase === 'gioco' && !S.pausa && S.n) scriviLotto('sessionStorage', { ...S, pausa: true, pausette: (S.pausette || 0) + 1, scheda: false }); else if (S.fase === 'gioco' && S.pausa) salva(); };
+  const lascia = () => { try { S.fase === 'gioco' || S.fase === 'fine' ? sessionStorage.setItem(DENTRO, '1') : sessionStorage.removeItem(DENTRO); } catch {} if (S.fase === 'gioco') segna(); if (S.fase === 'gioco' && !S.pausa && S.n) scriviLotto('sessionStorage', { ...S, pausa: true, pausette: (S.pausette || 0) + 1, scheda: false }); else if (S.fase === 'gioco' && S.pausa && !altrove()) salva(); };
   let andata = false; // pagina lasciata: col tasto indietro torna visibile prima di pageshow, che deve ancora leggere il lotto
-  addEventListener('pagehide', () => { andata = true; lascia(); });
+  // il segno che la pagina è stata lasciata davvero. Se è il telefono a scaricare la scheda dalla memoria pagehide non arriva: il segno manca e il lotto non è abbandonato
+  const VIA_DA_QUI = 'caramelle-via', segnaVia = si => { try { const era = sessionStorage.getItem(VIA_DA_QUI) === '1'; si ? sessionStorage.setItem(VIA_DA_QUI, '1') : sessionStorage.removeItem(VIA_DA_QUI); return era; } catch { return false; } };
+  addEventListener('pagehide', () => { andata = true; segnaVia(true); lascia(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) lascia(); else if (!andata && S.fase === 'gioco' && !S.pausa) try { sessionStorage.removeItem(LOTTO); } catch {} });
   const pausa = () => {
     if (S.fase !== 'gioco' || !S.n || (S.n >= TOT && !S.pausa) || !libera()) return; if (!S.pausa && manca() > 0) { aspetta = Date.now() + 5000; disegna(); return; }
+    if (altrove()) return sito();
     S.pausa = ascolta = !S.pausa; delete S.scheda; if (S.L) server.evento(S.L, S.pausa ? 'pausa' : 'riprendi');
     if (S.pausa) { S.pausette = (S.pausette || 0) + 1; salva(); } else scorda(); apriAudio(); if (S.pausa) { musica.prepara(); musica.carica(); } disegna();
   };
@@ -625,7 +631,7 @@ export function avviaGioco(box) {
   addEventListener('keyup', e => { const t = e.composedPath()[0]; if (e.code === 'Space' && t?.tagName === 'BUTTON' && (S.fase === 'gioco' || S.fase === 'zuppa') && tastoMio(e)) e.preventDefault(); });
   setInterval(() => {
     const o = Date.now(), d = Math.max(0, (o - prima) / 1000 * VEL); prima = o; if (S.fase !== 'gioco') return;
-    if (S.pausa) { S.fermo = (S.fermo || 0) + d; if (o - salvato > 5000) salva(); sonno(); return; } // in pausetta si ferma tutto: la durata si annota soltanto, non si vede nel gioco
+    if (S.pausa) { S.fermo = (S.fermo || 0) + d; if (o - salvato > 5000) { if (altrove()) return sito(); salva(); } sonno(); return; } // in pausetta si ferma tutto: la durata si annota soltanto, non si vede nel gioco
     if (S.n) S.t += d; // il tempo parte dalla prima bagnata
     const da = S.t - (S.ultima ?? 0);
     if (S.n >= TOT && da >= attesa()) { S.t = S.ultima + attesa(); return finita(); }
@@ -762,9 +768,9 @@ export function avviaGioco(box) {
   // (la stessa domanda la fa index.html, per non mostrare la home mentre il gioco si carica)
   const arriva = (ricarico, resta = true) => { const l = ritrova(); !ricarico && dalBottone(l) ? rientra(true) : l && resta && eraDentro() ? rientra() : sito(); };
   // il tasto indietro del browser può riportare la pagina com'era
-  addEventListener('pageshow', e => { andata = false; if (!e.persisted) return; abbandona(); arriva(false); });
+  addEventListener('pageshow', e => { andata = false; if (!e.persisted) return; segnaVia(false); abbandona(); arriva(false); });
   const ricarico = performance.getEntriesByType?.('navigation')[0]?.type === 'reload' || !!document.wasDiscarded;
-  if (!ricarico) abbandona();
+  if (segnaVia(false) && !ricarico) abbandona();
   arriva(ricarico, ricaricata());
   segui();
 }
