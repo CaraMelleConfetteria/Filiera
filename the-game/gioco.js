@@ -355,10 +355,15 @@ export function avviaGioco(box) {
   };
   // cuffietta e musica solo se la Pausetta nasce dal bottone (ascolta, mai salvata). Chi ricarica trova Simona che dorme, in silenzio
   let ascolta = false;
+  // alla prima bagnata la bassina parte vuota e i confetti entrano dall'alto. Quelli rimasti fermi a metà giro (dopo una zuppa)
+  // restano invisibili finché non sono usciti dietro al bordo: da lì rientrano da soli, in alto
+  const giranti = [...svg.querySelectorAll('use')].filter(e => e.getAttribute('href') === '#cm-confetto' && e.parentNode.classList.contains('cm-dentro'));
+  const daSopra = () => { const vuota = S.fase === 'gioco' && !S.n; for (const e of giranti) { const fuori = e.style.display === 'none'; if (vuota && !fuori) e.style.visibility = 'hidden'; else if (fuori && e.style.visibility) e.style.visibility = ''; } };
   // lotto nuovo: bassina ferma e vuota fino alla prima bagnata; più ore, più confetti
   const aggiornaDisegno = () => {
     const m = statoDisegno(); disegno.riempi(S.n / TOT); if (m !== 'pausetta') ascolta = false; disegno.silenzio(!ascolta);
     disegno.stato(m, S.n === 0); if (S.n > 1) disegno.avviata();
+    daSopra();
   };
   // i tempi li detta il gioco: true quando Simona ha finito quello che stava facendo. Prima riallinea il disegno,
   // così due tasti premuti insieme non passano tutti e due. Non leggere mai disegno.pronta da sola
