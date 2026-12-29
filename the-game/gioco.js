@@ -351,8 +351,8 @@ export function avviaGioco(box) {
     if (S.fase === 'gioco') return S.pausa ? 'pausetta' : manca() > 0 ? 'asciuga' : 'attesa';
     return 'fermo';
   };
-  // lotto nuovo: bassina ferma e vuota fino alla prima bagnata
-  const aggiornaDisegno = () => { disegno.stato(statoDisegno(), S.n === 0); if (S.n > 1) disegno.avviata(); };
+  // lotto nuovo: bassina ferma e vuota fino alla prima bagnata; più ore, più confetti
+  const aggiornaDisegno = () => { disegno.riempi(S.n / TOT); disegno.stato(statoDisegno(), S.n === 0); if (S.n > 1) disegno.avviata(); };
 
   // la porta: l'animazione del sito o il gioco, mai tutti e due. Il disegno passa dall'una all'altro
   const mostraGioco = si => {
@@ -590,7 +590,7 @@ export function avviaGioco(box) {
   const pausa = () => {
     if (S.fase !== 'gioco') return; if (!S.pausa && manca() > 0) { aspetta = Date.now() + 5000; disegna(); return; }
     S.pausa = !S.pausa; delete S.scheda; if (S.L) server.evento(S.L, S.pausa ? 'pausa' : 'riprendi');
-    if (S.pausa) { S.pausette = (S.pausette || 0) + 1; salva(); } else scorda(); apriAudio(); if (S.pausa) musica.prepara(); disegna();
+    if (S.pausa) { S.pausette = (S.pausette || 0) + 1; salva(); } else scorda(); apriAudio(); if (S.pausa) { musica.prepara(); musica.carica(); } disegna();
   };
   $('bagna').onclick = e => { e.stopPropagation(); bagna(); }; $('pausa').onclick = pausa; $('scena').addEventListener('pointerdown', bagna);
   // in bassina la barra versa sempre, anche dopo un clic su un pulsante (i pulsanti si usano con Invio)
@@ -619,8 +619,8 @@ export function avviaGioco(box) {
         .then(r => { if (r?.ok && typeof r.regolare === 'boolean' && S.L === L) { S.verdetto = r.regolare; if (S.fase === 'fine') salva(); } });
     }
     server.nomi().then(n => { nomi = n; });
-    // i contatori arrivano a 30 ore, diventano arancioni, e sotto arriva la freccia
-    const b = nuovaFreccia(); $('gioco').append(b); b.onclick = () => prosegui(); b.style.animationDelay = '2.2s'; passa(b, 2200, 5000, dopoFinita); sale(); dopo(1400, () => { $('conti').classList.add('finito'); suona(); });
+    // i contatori arrivano a 30 ore, diventano arancioni, e sotto arriva la freccia. È FATTA! arriva da sola dopo 10 secondi: il tempo di vedere tutto il finale
+    const b = nuovaFreccia(); $('gioco').append(b); b.onclick = () => prosegui(); b.style.animationDelay = '2.2s'; passa(b, 2200, 7800, dopoFinita); sale(); dopo(1400, () => { $('conti').classList.add('finito'); suona(); });
   };
   const dopoFinita = () => S.verdetto === false ? nonTorna() : elenco();
   // l'elenco: i tempi sommati danno il totale
@@ -706,7 +706,7 @@ export function avviaGioco(box) {
     if (S.fase === 'fine') { allinea(); return S.verdetto === false ? nonTorna() : elenco(); }
     try { sessionStorage.removeItem(LOTTO); } catch {}
     if (S.dalla) { if (S.L) server.evento(S.L, 'pausa', {}, S.dalla); delete S.dalla; } // la pausetta è cominciata quando si è lasciata la pagina
-    gioco(); salva();
+    gioco(); salva(); musica.carica();
   };
   // il tasto indietro del browser può riportare la pagina com'era: si torna all'animazione, e cliccandola alla pausetta
   addEventListener('pageshow', e => { if (e.persisted) { ricaricata = true; sito(); } });

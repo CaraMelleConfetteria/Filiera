@@ -6,6 +6,9 @@
 // Ogni volta ne esce uno a caso tra quelli non ancora sentiti; finiti
 // tutti si ricomincia, mai con lo stesso due volte di fila. Il browser
 // ricorda i brani già sentiti anche tra una visita e l'altra.
+//
+// Il brano si scarica appena si preme Pausetta, mentre Simona si mette la
+// cuffietta, e il silenzio in testa al file si salta: la musica attacca subito.
 // ═══════════════════════════════════════════════════════════════
 const CARTELLA = new URL('musica/', import.meta.url), SENTITI = 'caramelle-musica';
 const MUTO = 'data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YRAAAACAgICAgICAgICAgICAgICA';
@@ -30,10 +33,30 @@ export const creaMusica = () => {
     try { localStorage.setItem(SENTITI, JSON.stringify([...s, n])); } catch {}
     return n;
   };
-  const avanti = async () => {
-    const tutti = await cerca(); if (!vuole || !tutti.length) return;
-    ora = scegli(tutti); a.src = new URL(ora + '.mp3', CARTELLA).href; a.volume = 1; a.play().catch(() => {});
+  // dove comincia il suono: si legge solo il primo pezzo del file (al massimo si saltano 5 secondi)
+  const attacco = async blob => {
+    try {
+      const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, b = await blob.slice(0, 250000).arrayBuffer();
+      const s = await new Promise((si, no) => { new C(1, 1, 44100).decodeAudioData(b, si, no)?.catch?.(no); });
+      const d = s.getChannelData(0), i = d.findIndex(v => Math.abs(v) > .01);
+      return i < 0 ? 0 : Math.min(5, Math.max(0, i / s.sampleRate - .03));
+    } catch { return 0; }
   };
+  let pronto = null; // il prossimo brano: { n, url, da }. url c'è solo quando è scaricato tutto
+  const carica = async () => {
+    if (pronto) return; const tutti = await cerca(); if (pronto || !tutti.length) return;
+    const p = pronto = { n: scegli(tutti), url: '', da: 0, stop: new AbortController() };
+    try { const f = await fetch(new URL(p.n + '.mp3', CARTELLA), { signal: p.stop.signal }); if (!f.ok) return; const b = await f.blob(); p.da = await attacco(b); p.url = URL.createObjectURL(b); } catch {}
+  };
+  let usato = '';
+  const avanti = async () => {
+    if (!pronto) carica(); await cerca(); if (!vuole || !pronto) return;
+    const p = pronto; pronto = null; ora = p.n; 
+    if (!p.url) p.stop.abort(); // rete lenta, non è ancora arrivato tutto: si ascolta mentre si scarica
+    a.src = p.url || new URL(p.n + '.mp3', CARTELLA).href; if (usato) URL.revokeObjectURL(usato); usato = p.url;
+    a.volume = 1; if (p.da) a.currentTime = p.da; a.play().catch(() => {});
+  };
+  a.addEventListener('timeupdate', () => { if (vuole && a.duration - a.currentTime < 20) carica(); }); // verso la fine si prepara il brano dopo
   a.addEventListener('ended', () => { if (vuole) avanti(); }); // finito un brano ne parte un altro
   a.addEventListener('error', async () => { // un file rovinato si salta
     if (!vuole || !ora) return; const tutti = await cerca(), i = tutti.indexOf(ora); if (i >= 0) tutti.splice(i, 1); avanti();
@@ -41,6 +64,7 @@ export const creaMusica = () => {
   return {
     // da chiamare dentro un clic: il telefono lascia suonare solo ciò che nasce da un tocco
     prepara() { if (vuole) return; clearInterval(sfuma); ora = 0; a.src = MUTO; a.play().catch(() => {}); cerca(); },
+    carica, // scarica il prossimo brano, così parte senza attesa
     suona(si) {
       if (si === vuole) return; vuole = si; clearInterval(sfuma);
       if (si) return avanti();
