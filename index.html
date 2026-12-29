@@ -2094,7 +2094,12 @@
     } catch (e) { /* localStorage negato: niente anteprima */ }
     const locale = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
     if (GIOCO_ACCESO || anteprima || (locale && q.has('gioco'))) {
-      import('./the-game/gioco.js').then(m => m.avviaGioco(document.getElementById('lottieTop')));
+      const box = document.getElementById('lottieTop');
+      // chi ricarica mentre gioca rientra subito nel gioco: il disegno della home resta nascosto finché il gioco non è pronto
+      try {
+        if (sessionStorage.getItem('caramelle-dentro') === '1' && (performance.getEntriesByType('navigation')[0]?.type !== 'navigate' || document.wasDiscarded)) box.style.visibility = 'hidden';
+      } catch (e) { /* sessionStorage negato: si vede la home */ }
+      import('./the-game/gioco.js').then(m => m.avviaGioco(box)).finally(() => { box.style.visibility = ''; });
     }
   </script>
 </body>
