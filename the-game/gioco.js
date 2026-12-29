@@ -683,13 +683,21 @@ export function avviaGioco(box) {
     const f = poi(2, metti('form')), C = [['d-nome', T('Nome e cognome'), 'name', 80], ['d-via', T('Indirizzo'), 'street-address', 120], ['d-cap', T('CAP'), 'postal-code', 12], ['d-citta', T('Città'), 'address-level2', 60], ['d-tel', T('Telefono'), 'tel', 25]];
     f.innerHTML = '<div class="dati">' + C.map(([i, t, c, m]) => `<input id="${i}" placeholder="${t}" aria-label="${t}" autocomplete="${c}" maxlength="${m}" required${i === 'd-tel' ? ' type="tel"' : ''}>`).join('') + '</div><button class="testo spenta"><span>' + T('Spediscimi qui il premio') + '</span></button>';
     f.noValidate = true;
-    const campi = C.map(([i]) => $(i)), pieno = () => campi.every(x => x.value.trim());
-    f.oninput = () => f.querySelector('.testo').classList.toggle('spenta', !pieno());
+    // il telefono accetta solo i segni che accetta il foglio (le lettere non si scrivono nemmeno) e vuole almeno 6 cifre
+    const tel = $('d-tel'), pulisci = v => v.replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s/g, ' ').replace(/[^0-9 +().\/-]/g, '');
+    const buono = x => x === tel ? pulisci(x.value).replace(/\D/g, '').length >= 6 : !!x.value.trim();
+    const campi = C.map(([i]) => $(i)), pieno = () => campi.every(buono), tasto = f.querySelector('.testo');
+    let spedisce = false;
+    const aspettaServer = si => { spedisce = si; campi.forEach(x => { x.readOnly = si; }); tasto.classList.toggle('spenta', si || !pieno()); f.setAttribute('aria-busy', si); };
+    f.oninput = () => { const v = pulisci(tel.value); if (v !== tel.value) tel.value = v; tasto.classList.toggle('spenta', !pieno()); };
     f.onsubmit = e => {
-      e.preventDefault(); if (!pieno()) { campi.find(x => !x.value.trim())?.focus(); return; }
-      const [nome, via, cap, citta, tel] = campi.map(x => x.value.trim());
-      if (S.L) server.evento(S.L, 'premio', { nome, via, cap, citta, tel, tempo: Math.round(oreTutte()), tentativi: tentativi() });
-      grazie();
+      e.preventDefault(); if (spedisce) return; tel.value = pulisci(tel.value); if (!pieno()) { campi.find(x => !buono(x))?.focus(); return; }
+      const [nome, via, cap, citta, numero] = campi.map(x => x.value.trim());
+      // GRAZIE! solo quando i dati sono davvero nel foglio. Senza rete la coda riprova da sola, e intanto il modulo resta qui
+      if (!S.L) return grazie();
+      aspettaServer(true);
+      server.evento(S.L, 'premio', { nome, via, cap, citta, tel: numero, tempo: Math.round(oreTutte()), tentativi: tentativi() })
+        .then(r => { if (!f.isConnected) return; if (r?.ok) grazie(); else if (r?.errore === 'tempo') nonTorna(); else aspettaServer(false); });
     };
   };
   // chi ha finito prima, in ordine di arrivo
