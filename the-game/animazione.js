@@ -68,7 +68,14 @@ const FILO=(x0,y0,x1,y1,no)=>{const k=Math.max(0,Math.min(1,(y1-y0)/374)),p=([t,
 // FINALE: braccio teso lontano dalla bassina, il pentolino cade
 // il raccolto: dove si fermano i confetti sul fondo, dal più basso al più alto
 const MUCCHIO=[[1108,706],[1062,701],[1154,700],[1016,696],[1196,682],[1090,664],[1044,658],[1136,657],[998,652],[1229,650],[1179,639],[957,631],[1072,621],[1026,615],[1118,615],[1253,610]];
-const FINALE={attesa:350,fuori:[0,800],mano:[650,1150],cade:1800,giu2:[2850,3400],giu1:[2700,3450],T:3700,stende:42};
+// SONNO: chi ricarica trova Simona che dorme in piedi, appoggiata alla bassina, col braccio lungo il fianco. Per ogni istante (ms): gradi della testa, occhi (1 aperti, 0 chiusi)
+// APPOGGIO: di quanti gradi si inclina, attorno a quale punto, e di quanto si sposta
+const SONNO=[[0,0,0],[2600,2.2,0],[5200,0,0]],DORME=0,
+  // SVEGLIA: apre gli occhi, un leggero sussulto, poi si tira su con calma. Per ogni istante (ms): gradi della testa, occhi.
+  // SUSSULTO: da quando a quando il corpo si stacca un poco, e di quanto. SU: da quando a quando si raddrizza. BRACCIA: da quando a quando rialza il pentolino, e lì ha finito
+  SVEGLIA=[[0,0,0],[60,0,0],[200,0,1],[340,-7,1.15],[560,-4,1.05],[750,-4.5,1],[1000,-3.4,1],[1090,-3,0],[1170,-2.6,0],[1300,-1.9,1.05],[1650,0,1],[1950,0,1]],SUSSULTO=[190,360,.13],SU=[600,1650],BRACCIA=[850,1900],RIPOSA=10,APPOGGIO={gradi:9,x:560,y:1110,dx:-12,braccio:74,pentola:81,piede:20,su:0};
+const CHINA=17; // di quanto china la testa nel finale
+const FINALE={attesa:350,fuori:[0,800],china:[50,850],occhiali:900,cade:1950,alza:[3000,3700],giu1:[3050,3800],T:4050,stende:42};
 const tratto01=(t,[a,b])=>liscio(Math.max(0,Math.min(1,(t-a)/(b-a))));
 // il braccio va all'orecchio: è la manica di Rivoir che ruota dalla spalla e si curva appena. dir: verso dove punta, k: quanto è lungo, curva: gradi di piega, r: la mano
 const CURVA_ORECCHIO=30,CORDA=t=>Math.abs(t)<.01?1:Math.sin(t*Math.PI/360)/(t*Math.PI/360);
@@ -108,7 +115,7 @@ window.CaraMelle=svg=>{
       p.e.setAttribute('d',p.d.replace(/-?\d*\.?\d+/g,()=>{const k=i++,c=k&~1,o=sposta(p.n[c],p.n[c+1]);return o[k&1].toFixed(2)}))}};
   // prima della prima bagnata la bassina è ferma e vuota: si accende quando si preme Bagna, i confetti compaiono quando versa
   let accesa=true,piena=true;const metti=(a,p)=>{accesa=a;piena=p;svg.classList.toggle('cm-vuota',!p)};
-  let posto='pentola',usato=true,passi=[],daT=0,poi=false,cuffia=false,rigaT=0,suona=false,daMusica=0,annuisce=0,aspetta=0,dondolo=0,fase=0,testaViva=0;const inTasca=()=>posto==='tasca'||posto==='musica',musica=si=>{if(si!==suona){suona=si;if(si)daMusica=ora;d.musica&&d.musica(si)}}; // posto: '' mani vuote, 'pentola' col pentolino in mano, 'tasca' mano in tasca, 'musica' mano in tasca e cuffietta. usato: ha già tirato fuori il pentolino. passi: i gesti in corso. poi: c'è una bagnata che aspetta
+  const occhi=[...$('testa').children].filter(e=>/,(46\.75|58\.33),/.test(e.getAttribute('transform')||'')).map(e=>({e,t:e.getAttribute('transform')}));let scena=false,sonnoT=null,capo=0,appoggio=0,respiro=0,sveglio=null,braccia=0,palpebre=1,zitta=false,posto='pentola',usato=true,passi=[],daT=0,poi=false,cuffia=false,rigaT=0,suona=false,daMusica=0,annuisce=0,aspetta=0,dondolo=0,fase=0,testaViva=0;const inTasca=()=>posto==='tasca'||posto==='musica',musica=si=>{if(si!==suona){suona=si;if(si)daMusica=ora;d.musica&&d.musica(si)}}; // posto: '' mani vuote, 'pentola' col pentolino in mano, 'tasca' mano in tasca, 'musica' mano in tasca e cuffietta. usato: ha già tirato fuori il pentolino. passi: i gesti in corso. poi: c'è una bagnata che aspetta
   // la manica di Rivoir accorciata e curvata lungo il suo asse: ogni punto del disegno si sposta, le linee restano intere
   const stoffaM=[...$('manica').querySelectorAll('path')].map(e=>{const t=(e.parentNode.getAttribute('transform')||'').match(/-?[\d.]+/g).map(Number),d=e.getAttribute('d');return{e,d,ox:t[4],oy:t[5],n:d.match(/-?\d*\.?\d+/g).map(Number)}});let dritta=true;
   const curvaManica=(k,g)=>{if(k===1&&!g){if(!dritta)for(const p of stoffaM)p.e.setAttribute('d',p.d);dritta=true;return}dritta=false;
@@ -125,11 +132,14 @@ window.CaraMelle=svg=>{
   // il giro di un confetto: attaccato al bordo fino al fondo (da: 85 gradi), poi dritto a sinistra, dentro la bassina. Non risale mai
   const suBordo=(t,ro,da=85)=>{const a=Math.min(t,da)*Math.PI/180,s=2.9*Math.max(0,t-da);return[1110+199*ro*Math.cos(a)-s,469+261*ro*Math.sin(a)-.1*s]};
   // Pausetta e finale: la bassina frena e si ferma piena, coi confetti sul fondo. coda: quando riparte, il mucchio e le righe vanno via girando con lei
-  const fermata=()=>nome==='finito'||nome==='pausetta';
+  const vorrebbe=()=>nome==='apertura'?'':nome==='pausetta'&&!zitta?'musica':usato?'pentola':''; // cosa deve avere in mano
+  const rilancia=()=>!freno&&accesa&&!calmo&&forza>.05&&forza<.6; // se stava appena ripartendo prima prende velocità, se no frenerebbe per troppo tempo
+  const fermata=()=>((nome==='finito'||nome==='pausetta')&&!rilancia())||appoggio>.35; // finché è appoggiata la bassina non riparte
   const PASSO=11,linea2=$('linea').cloneNode();linea2.removeAttribute('id');$('linea').after(linea2);const linea3=linea2.cloneNode();linea2.after(linea3);linea3.style.display='none';
   let ferma0=null,coda=null,bordoB=null,giroP=0,usciti=false;
-  // l'altro braccio: copia del primo, dietro al vestito e davanti alla faccia
-  const altro=$('braccio').cloneNode(true),mano2=altro.querySelector('#cm-mano');altro.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));altro.removeAttribute('id');altro.style.display='none';$('vestito').parentNode.insertBefore(altro,$('vestito'));
+  // gli occhiali da sole: scivolano fuori da sotto i riccioli e cadono sugli occhi
+  $('testa').insertAdjacentHTML('beforeend','<clipPath id="cm-fronte"><path d="M42.300 12.600C45 16 49 16.800 52.700 15.200C55 18.600 59 20.500 64.300 20.300L80 20V70H20V24L39.500 24Z"/></clipPath><g clip-path="url(#cm-fronte)" style="display:none"><path fill="#000" d="M38 24.100C46 24.300 57 24.900 65.300 25.500C65.900 29 64.900 34 60.500 34.500C56.300 34.800 54.200 31.400 53.900 28.500C53.200 27.500 52.200 27.400 51.500 28.200C51.200 31.800 48.500 34.900 45.100 34.500C41 34 40.200 30.400 40.300 27.200L37.600 26.600Z"/></g>');
+  const occhiali=$('testa').lastElementChild,lenti=occhiali.firstElementChild;
   let fineT=null,caduta=null;
   const mucchio=MUCCHIO.map(([x,y],i)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','use');e.setAttribute('href','#cm-confetto');e.style.display='none';$('mucchio').append(e);
     const caso=n=>{const s=Math.sin((i+1)*n)*43758.5453;return s-Math.floor(s)};
@@ -142,7 +152,7 @@ window.CaraMelle=svg=>{
   const quadro=dt=>{ // dt in fotogrammi
     const era=f;
     if(calmo)forza=0;
-    else if(accesa&&GIRA[nome]){if(freno&&freno.h!==undefined)coda={H:(freno.h+(freno.p??freno.da)-freno.da)%PASSO,m:0};freno=null;forza+=(GIRA[nome]-forza)*Math.min(1,dt*.07);f+=dt*forza;if(coda&&(coda.m+=dt*forza)>19)coda=null} // riparte piano, è pesante
+    else if(accesa&&(GIRA[nome]||nome==='finito'||nome==='pausetta')&&!fermata()){if(freno&&freno.h!==undefined)coda={H:(freno.h+(freno.p??freno.da)-freno.da)%PASSO,m:0};freno=null;forza+=((GIRA[nome]||1)-forza)*Math.min(1,dt*.07);f+=dt*forza;if(coda&&(coda.m+=dt*forza)>19)coda=null} // riparte piano, è pesante
     else{ // frena per attrito, arriva con i confetti sul fondo e dondola un poco prima di fermarsi
       if(!freno){const a=[26.3,44.2,64.3,82.2].find(a=>a-f>=(fermata()?16:12));freno={da:f,D:a-f+OLTRE,v:forza,s:0};freno.T=forza>.05?2*freno.D/forza:0}
       const z=freno;z.s+=dt;let p;
@@ -189,7 +199,7 @@ window.CaraMelle=svg=>{
       met($('barca'),barca.x,barca.y+5,barca.r,1,1,0,0)}
     // Simona
     const g=gesto<18?gesto:null,ms=dt/15/VELOCITA*1000;ora+=ms;
-    const vuole=nome==='apertura'?'':nome==='pausetta'?'musica':usato?'pentola':'';
+    const vuole=vorrebbe();
     if(!passi.length&&posto!==vuole&&ora>=giu.fine){passi=[...(posto==='pentola'?[METTE]:posto?[]:[ENTRA]),...((posto==='musica')!==(vuole==='musica')?[ORECCHIO]:[]),...(vuole==='pentola'?[PRENDE]:vuole?[]:[ESCE])];passi.fine=vuole;daT=ora}
     let tk=null,piega=null,G=passi[0],t=ora-daT;
     while(G&&t>=(G.T||G.k[G.k.length-1][0])){t-=G.T||G.k[G.k.length-1][0];daT=ora-t;if(G===ORECCHIO)cuffia=passi.fine==='musica';const fine=passi.fine;passi=passi.slice(1);passi.fine=fine;G=passi[0];
@@ -203,7 +213,7 @@ window.CaraMelle=svg=>{
     const quanti=nome==='finito'?mucchio.length:Math.round(mix(4,mucchio.length-1,ore));
     for(const p of mucchio){const resta=manca>0?manca*Math.max(12*p.scia,(p.a+100)/(z.D-OLTRE)):0,t=p.a-resta-dondola,vis=si&&t>-100&&p.i<quanti;p.e.style.display=vis?'':'none';if(si){coda=null;p.t=vis?t:null}else if(coda&&p.t!=null){const q=p.t+12*coda.m;{p.e.style.display='';const[x,y]=suBordo(q,p.ora,Math.max(85,p.t));met(p.e,x,y,p.giro+12*coda.m,.6,.6,64.9,60.3)}}if(!vis)continue;
       const ro=mix(p.ro,p.corsia,liscio(Math.min(1,resta/85)))+.5*liscio(Math.max(0,Math.min(1,(-35-t)/60))),w=t*Math.PI/180;p.ora=ro;p.giro=p.r-resta;met(p.e,1110+199*ro*Math.cos(w),469+261*ro*Math.sin(w),p.r-resta,.6,.6,64.9,60.3)}}
-    let ft=null;if(nome==='finito'&&fineT!==null){fineT+=ms;ft=ferma0===null?-1:fineT-ferma0-FINALE.attesa;if(ft>0&&ft<FINALE.T){const o=tratto01(ft,FINALE.fuori),z=tratto01(ft,FINALE.giu1),su=Math.sin(Math.PI*Math.max(0,Math.min(1,(ft-FINALE.cade+140)/260)))*(ft<FINALE.cade+120?1:0);
+    let ft=null;if(nome==='finito'&&fineT!==null){fineT+=ms;ft=ferma0===null?-1:fineT-ferma0-FINALE.attesa;scena=ft>=FINALE.T;if(ft>0&&ft<FINALE.T){const o=tratto01(ft,FINALE.fuori),z=tratto01(ft,FINALE.giu1),su=Math.sin(Math.PI*Math.max(0,Math.min(1,(ft-FINALE.cade+140)/260)))*(ft<FINALE.cade+120?1:0);
         tk=[0,mix(mix(12,147.4,o),59,z)+4*su,1,mix(mix(0,178,o),47,z)+5*su,0];tk.stende=FINALE.stende*o*(1-z)}
       else if(ft>=FINALE.T&&posto){posto='';usato=false;tiene.v=0;tiene.va(0);steso.v=1;steso.va(1)}}
     const inMano=G?!!G.pent:posto==='pentola';
@@ -211,15 +221,16 @@ window.CaraMelle=svg=>{
     steso.va(nome==='apertura'?0:1);steso.passo(ms);alza.va(ora<giu.alza?1:0);alza.passo(ms);if(!piena&&accesa&&alza.v>.85)metti(true,true);
     // zuppa: il braccio casca poco dopo che la bocca comincia a cambiare, e dondola appena
     if(nome==='zuppa'){const t=Math.max(0,acqua-.38);cade.v=1-Math.exp(-5.2*t)*(Math.cos(8*t)+.65*Math.sin(8*t));cade.a=1;cade.t=1}else{cade.va(0);cade.passo(ms)}
-    const sp=(ora-spinta)/260,br=tk?tk[1]:mix(g?BRACCIO(g):RIPOSO.braccio+28*Math.max(cade.v,steso.v)+1.6*aspetta*Math.sin(fase-.7),12+47*cade.v,tiene.v)-66*alza.v+(sp<1?16*Math.sin(Math.PI*sp)*(1-sp):0),w=(br-12)*Math.PI/180,sb=tk?tk[2]:1,su=tk&&tk[4]||0;
+    const sp=(ora-spinta)/260,br=tk?tk[1]:mix(mix(g?BRACCIO(g):RIPOSO.braccio+28*Math.max(cade.v,steso.v)+1.6*aspetta*Math.sin(fase-.7),12+47*cade.v,tiene.v)-66*alza.v+(sp<1?16*Math.sin(Math.PI*sp)*(1-sp):0),APPOGGIO.braccio-APPOGGIO.gradi+.8*respiro,braccia),w=(br-12)*Math.PI/180,sb=tk?tk[2]:1,su=tk&&tk[4]||0;
     // lo slancio: come una ballerina: tutto il peso sulla gamba davanti, che resta piantata, e l'altra si alza dietro
-    const L=alza.v,AVANTI=122*L,PIEGA=27*L,GIU=-8*L,tilt=tk?tk[3]:-PIEGA+CIONDOLA*cade.v,versato=liscio((L-.45)/.55)+(sp<1?.35*Math.sin(Math.PI*sp):0),ry=7-14*versato
-    $('busto').setAttribute('transform',`translate(${AVANTI} ${GIU}) rotate(${PIEGA} 480 880)`);$('passo').setAttribute('transform',`translate(${AVANTI} ${GIU})`);
-    $('gambaA').setAttribute('transform',`rotate(${19.3*L} 56 116)`);$('gambaB').setAttribute('transform',`translate(${2.5*L} ${-11*L}) rotate(${35*L} 28 147)`); // esce sempre da sotto l'orlo del vestito
+    const L=alza.v,AVANTI=122*L,PIEGA=27*L,GIU=-8*L,tilt=tk?tk[3]:mix(-PIEGA+CIONDOLA*cade.v,APPOGGIO.pentola-APPOGGIO.gradi+.8*respiro,braccia),versato=liscio((L-.45)/.55)+(sp<1?.35*Math.sin(Math.PI*sp):0),ry=7-14*versato
+    respiro=calmo?0:Math.sin(ora/620);const pende=appoggio?`translate(${APPOGGIO.dx*appoggio} 0) rotate(${(APPOGGIO.gradi+.35*respiro)*appoggio} ${APPOGGIO.x} ${APPOGGIO.y})`:'';
+    $('busto').setAttribute('transform',`translate(${AVANTI} ${GIU}) rotate(${PIEGA} 480 880)`+pende);$('passo').setAttribute('transform',`translate(${AVANTI} ${GIU})`+pende);
+    $('gambaA').setAttribute('transform',`rotate(${19.3*L} 56 116)`);$('gambaB').setAttribute('transform',`translate(${2.5*L} ${-11*L+APPOGGIO.su*appoggio}) rotate(${35*L-APPOGGIO.piede*appoggio} 28 147)`); // esce sempre da sotto l'orlo del vestito
     // ry: apertura del bordo. 7 si vede dentro, 0 è di taglio, sotto zero il pentolino è girato verso la bassina
     $('tappo').style.display=ry<-1?'':'none';
     $('bordo').setAttribute('d',ry>=0?`M243 298A28 ${ry} 0 0 1 299 298A28 ${ry} 0 0 1 243 298Z`:`M243 298A28 ${-ry} 0 0 1 299 298`);
-    $('riccioli').setAttribute('opacity',Math.min(1,L*5)); // davanti alla bassina i riccioli non sono trasparenti
+    $('riccioli').setAttribute('opacity',Math.min(1,Math.max(L*5,appoggio*2))); // davanti alla bassina i riccioli non sono trasparenti
     met($('braccio'),498.8,621.8+su,br,3.25,3.25,38.4,49.3);
     if(tk)$('braccio').setAttribute('transform',$('braccio').getAttribute('transform')+`translate(38.4 49.3) rotate(32.6) scale(${sb} 1) rotate(-32.6) translate(-38.4 -49.3)`);
     // la tasca si vede solo mentre la usa; quello che sta dentro è nascosto
@@ -243,10 +254,6 @@ window.CaraMelle=svg=>{
       const g=5200,terra=1106,s=(ft-FINALE.cade)/1000,t1=Math.sqrt(2*(terra-caduta.y)/g),v=700,t2=2*v/g,v3=230,t3=2*v3/g;let y,r,x=caduta.x;
       if(s<t1){y=caduta.y+g*s*s/2;r=mix(caduta.r,10,s/t1)}else if(s<t1+t2){const q=s-t1;y=terra-v*q+g*q*q/2;r=mix(10,-7,q/t2);x-=60*q}else if(s<t1+t2+t3){const q=s-t1-t2;y=terra-v3*q+g*q*q/2;r=mix(-7,0,q/t3);x-=60*t2+40*q}else{y=terra;r=0;x-=60*t2+40*t3}
       $('pentola').style.display='';met($('pentola'),x,y,r,1.8918,1.8918,270,318)}
-    // l'altra mano sale alla bocca, e dopo la caduta torna giù
-    {const e=ft===null?0:tratto01(ft,FINALE.mano)*(1-tratto01(ft,FINALE.giu2));altro.style.display=e>0?'':'none';if(e>0){const dir=mix(88,-84,e),k=mix(.55,.88,e),r=mix(45,-122,e),bx=552,by=mix(735,700,e),l=62.5*k;met(altro,bx,by,dir-32.6,3.25,3.25,38.4,49.3);
-      altro.setAttribute('transform',altro.getAttribute('transform')+`translate(38.4 49.3) rotate(32.6) scale(${k} 1) rotate(-32.6) translate(-38.4 -49.3)`);
-      mano2.setAttribute('transform',`translate(91 83) rotate(32.6) scale(${1/k} 1) rotate(-32.6) translate(-91 -83) rotate(${12+r-(dir-32.6)} 91 83)`)}}
     veste(PIEGA+(sp<1?5*Math.sin(Math.PI*sp):0),ms/1000);
     met($('vestito'),477.4,745.8,(g?VESTITO(g):RIPOSO.vestito)+1.3*dondolo*Math.sin(fase),3.82,3.82,44.5,104.5);
     umore.va(nome==='zuppa'&&acqua>.25?-.4:1);umore.passo(ms);if(umore.v!==faccia){faccia=umore.v;$('labbra').setAttribute('d',bocca(faccia))}
@@ -257,7 +264,19 @@ window.CaraMelle=svg=>{
     dondolo+=((nome!=='apertura'&&!calmo?1-L:0)-dondolo)*(1-Math.exp(-ms/300));fase+=ms*(suona?2*Math.PI/(4*BATTITO):1/620);
     testaViva+=((suona||passi.length||(ft>0&&ft<FINALE.T)||nome==='apertura'||calmo?0:1-L)-testaViva)*(1-Math.exp(-ms/300));
     const attesa=testaViva*(Math.sin(fase)+.35*Math.sin(fase*2.3+1)),ta=(g?TESTA(g):RIPOSO.testa)-29*L+CENNO*no-1.5*annuisce+2.2*attesa;
-    met($('testa'),481.2-2*L+3*no,555.1+3*L+2*no,ta,4.02,4.02,36.2,58.6);
+    if(nome==='pausetta'&&zitta&&!passi.length&&forza<.02){if(sonnoT===null)sonnoT=0;if(!calmo)sonnoT+=ms;const T=SONNO[SONNO.length-1][0];if(sonnoT>=T)sonnoT%=T}else sonnoT=null;
+    if(sonnoT!==null)sveglio=null;else if(appoggio>0&&sveglio===null)sveglio=0;
+    {let a=0,o=1;const tra=(K,t)=>{const i=Math.max(1,K.findIndex(k=>k[0]>t)),x=K[i-1],y=K[i],q=liscio((t-x[0])/(y[0]-x[0]));return x.map((v,n)=>mix(v,y[n],q))},giu=T=>1-liscio(Math.max(0,Math.min(1,(sveglio-T[0])/(T[1]-T[0]))));
+      if(sonnoT!==null)[,a,o]=tra(SONNO,sonnoT);
+      else if(sveglio!==null){sveglio+=calmo?6*ms:ms;if(sveglio>=BRACCIA[1]){sveglio=null;appoggio=braccia=0}else[,a,o]=tra(SVEGLIA,sveglio)}
+      const s=1-Math.exp(-ms/45);capo+=(a-capo)*s;palpebre+=(o-palpebre)*s;if(sonnoT!==null){const s=1-Math.exp(-ms/220);appoggio+=(1-appoggio)*s;braccia+=(1-braccia)*s}else if(sveglio!==null){appoggio=Math.min(appoggio,SUSSULTO[2]*giu(SUSSULTO)+(1-SUSSULTO[2])*giu(SU));braccia=Math.min(braccia,giu(BRACCIA))}const ch=Math.max(0,1-palpebre);
+      for(const x of occhi)x.e.setAttribute('transform',palpebre>.995&&palpebre<1.005?x.t:`${x.t} translate(0 ${(1.4*ch).toFixed(2)}) scale(${(1+.35*ch).toFixed(3)} ${Math.max(.2,palpebre).toFixed(3)})`)}
+    let colpo=0;const china=ft>0?tratto01(ft,FINALE.china)*(1-tratto01(ft,FINALE.alza)):0;
+    if(ft!==null&&ft>=FINALE.occhiali){const s=(ft-FINALE.occhiali)/1000,G=420,H=21,a=Math.sqrt(2*H/G),v=38,b=2*v/G;let y=0,r=0;
+      if(s<a){y=-H+G*s*s/2;r=-7*Math.sin(Math.PI/2*s/a)}else if(s<a+b){const q=s-a;y=-v*q+G*q*q/2;r=-7*(1-q/b)}
+      if(s>a)colpo=Math.exp(-(s-a)*7)*Math.sin(Math.min((s-a)*22,Math.PI));
+      lenti.setAttribute('transform',`translate(0 ${y.toFixed(2)}) rotate(${r.toFixed(2)} 52 28)`);occhiali.style.display=''}else occhiali.style.display='none';
+    met($('testa'),481.2-2*L+3*no+5*china+.3*capo,555.1+3*L+2*no+5*china+.3*capo,ta+3*colpo+CHINA*china+capo+RIPOSA*appoggio+.7*appoggio*respiro,4.02,4.02,36.2,58.6);
     // la cuffietta: all'orecchio, o pinzata tra pollice e dita. A braccio alzato i due punti coincidono, così passa senza scatti
     let mx=0,my=0;const inDita=piega&&!cuffia;$('cuffia').style.display=cuffia||inDita?'':'none';
     if(inDita){const r=piega.r*Math.PI/180;mx=piega.x+55*Math.cos(r)+22*Math.sin(r);my=piega.y+55*Math.sin(r)-22*Math.cos(r)}
@@ -280,14 +299,18 @@ window.CaraMelle=svg=>{
   requestAnimationFrame(passo);
   const d={svg,versa,quadro,musica:null, // musica(true) quando la mano torna in tasca con la cuffietta, musica(false) quando se la toglie
    
-    stato(n,nuovo){if(n===nome)return; // nuovo: true se il lotto deve ancora cominciare, false se è già a metà
+    stato(n,nuovo){if(n===nome)return;const dormiva=n==='pausetta'&&zitta&&nome==='fermo';if(dormiva&&nuovo===false){metti(true,true);posto='pentola';usato=true;tiene.v=1;tiene.va(1)} // nuovo: true se il lotto deve ancora cominciare, false se è già a metà
       if(n==='apertura'||n==='zuppa'||n==='finito')metti(true,true);else if(nuovo===true||(nome==='apertura'&&nuovo!==false))metti(false,false);
-      fineT=n==='finito'?0:null;caduta=null;if(n==='finito'||(nome==='finito'&&n!=='apertura')){posto='pentola';usato=true;passi=[];tiene.v=1;tiene.va(1);steso.va(1)}if(nome)svg.classList.remove('cm-'+nome);nome=n;svg.classList.add('cm-'+n);if(n==='apertura'){posto='';usato=poi=cuffia=false;passi=[];musica(false)}else if(n==='zuppa'){posto='pentola';usato=true;poi=cuffia=false;passi=[];musica(false)}
-      if(n==='zuppa'){livello.v=0;livello.a=0;acqua=0;barca={x:1050,y:pelo(.35,0),r:0,vx:0};livello.va(1);giu={alza:0,fine:0}}else if(livello.a)livello.va(0)},
+      scena=false;fineT=n==='finito'?0:null;caduta=null;if(n==='finito'||(nome==='finito'&&n!=='apertura')){posto='pentola';usato=true;passi=[];tiene.v=1;tiene.va(1);steso.va(1)}if(nome)svg.classList.remove('cm-'+nome);nome=n;svg.classList.add('cm-'+n);if(n==='apertura'){posto='';usato=poi=cuffia=false;passi=[];musica(false)}else if(n==='zuppa'){posto='pentola';usato=true;poi=cuffia=false;passi=[];musica(false)}
+      if(n==='zuppa'){livello.v=0;livello.a=0;acqua=0;barca={x:1050,y:pelo(.35,0),r:0,vx:0};livello.va(1);giu={alza:0,fine:0}}else if(livello.a)livello.va(0);
+      if(dormiva){for(let i=0;i<220;i++)quadro(.5);sonnoT=DORME;capo=0;palpebre=0;appoggio=braccia=1;quadro(.01)}}, // la bassina è già ferma coi confetti sul fondo e lei dorme già
     riempi(q){ore=Math.max(0,Math.min(1,q))}, // a che punto è il lotto, da 0 a 1: più va avanti, più confetti girano
     avviata(){if(!accesa||!piena)metti(true,true)}, // il lotto è già avanti: gira ed è piena
     stretto(si){svg.classList.toggle('cm-stretto',si)},
     invito(si){svg.classList.toggle('cm-invita',si)}, // da accendere solo quando il clic apre il gioco
+    silenzio(si){zitta=!!si}, // true: in Pausetta niente cuffietta e niente musica, si appisola in piedi. Se il gioco si riapre così la bassina è già ferma e lei dorme già
+    // false mentre Simona fa un gesto che non va interrotto: prende o mette via il pentolino, la cuffietta, si sveglia, il finale. Intanto i tasti restano spenti
+    get pronta(){return nome==='finito'?scena:!(passi.length||posto!==vorrebbe()||(nome!=='pausetta'&&(appoggio||braccia)))},
     ferma(){vivo=false},get stadio(){return{nome,f,forza,gesto}},vai(n){f=n}};
   d.stato('fermo');return d;
 };

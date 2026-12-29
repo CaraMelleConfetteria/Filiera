@@ -74,6 +74,8 @@ const NUMERI = INGLESE ? 'en-GB' : 'it-IT'; // 3,346 kg in italiano, 3.346 kg in
 const CSS = `
 :host{all:initial;display:block;color-scheme:light;--bg:#faf9f6;--ink:#111;--testo:#888;--forte:#1a1a1a;--arancio:#ff6100;--crema:#fcecd5}
 :host([hidden]){display:none}
+/* chi ricarica rientra nel gioco già composto: niente scivolo e niente comparse */
+:host(.subito) *,:host(.subito) *::before,:host(.subito) *::after{transition:none!important}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 .radice{background:var(--bg);color:var(--testo);font:300 17px/1.5 Raleway,"Trebuchet MS",sans-serif;font-variant-numeric:lining-nums tabular-nums;display:flex;flex-direction:column;text-align:left}
 button{font:300 17px/1.2 Raleway,sans-serif;color:var(--testo);background:none;border:1.5px solid var(--ink);border-radius:0;min-height:48px;padding:10px 20px;cursor:pointer;touch-action:manipulation}
@@ -241,7 +243,7 @@ export function avviaGioco(box) {
   const musica = creaMusica(); disegno.musica = si => musica.suona(si);
   if (!document.getElementById('gioco-30-ore-stile')) {
     const st = document.createElement('style'); st.id = 'gioco-30-ore-stile';
-    st.textContent = '[data-caramelle],[data-caramelle] *,.gioco-30-ore,.gioco-30-ore>svg{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-caramelle]:focus{outline:0}[data-caramelle]:focus-visible{outline:3px solid #ff6100;outline-offset:3px}';
+    st.textContent = '[data-caramelle],[data-caramelle] *,.gioco-30-ore,.gioco-30-ore>svg{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-caramelle]:focus{outline:0}[data-caramelle]:focus-visible{outline:3px solid #ff6100;outline-offset:3px}.gioco-30-ore.subito>svg,.gioco-30-ore.subito>svg *{transition:none!important}';
     document.head.append(st);
   }
 
@@ -351,8 +353,19 @@ export function avviaGioco(box) {
     if (S.fase === 'gioco') return S.pausa ? 'pausetta' : manca() > 0 ? 'asciuga' : 'attesa';
     return 'fermo';
   };
+  // cuffietta e musica solo se la Pausetta nasce dal bottone (ascolta, mai salvata). Chi ricarica trova Simona che dorme, in silenzio
+  let ascolta = false;
   // lotto nuovo: bassina ferma e vuota fino alla prima bagnata; più ore, più confetti
-  const aggiornaDisegno = () => { disegno.riempi(S.n / TOT); disegno.stato(statoDisegno(), S.n === 0); if (S.n > 1) disegno.avviata(); };
+  const aggiornaDisegno = () => {
+    const m = statoDisegno(); disegno.riempi(S.n / TOT); if (m !== 'pausetta') ascolta = false; disegno.silenzio(!ascolta);
+    disegno.stato(m, S.n === 0); if (S.n > 1) disegno.avviata();
+  };
+  // i tempi li detta il gioco: true quando Simona ha finito quello che stava facendo. Prima riallinea il disegno,
+  // così due tasti premuti insieme non passano tutti e due. Non leggere mai disegno.pronta da sola
+  const libera = () => { aggiornaDisegno(); return disegno.pronta; };
+  // appena Simona comincia o finisce un gesto i tasti si aggiornano: anche in Pausetta, dove il resto del ciclo è fermo
+  let eraPronta = true;
+  const segui = () => { aggiornaDisegno(); if (disegno.pronta !== eraPronta) { eraPronta = disegno.pronta; if (S.fase === 'gioco') disegna(); } requestAnimationFrame(segui); };
 
   // la porta: l'animazione del sito o il gioco, mai tutti e due. Il disegno passa dall'una all'altro
   const mostraGioco = si => {
@@ -362,7 +375,7 @@ export function avviaGioco(box) {
     casa.style.display = si ? 'none' : '';
     apriRiquadro(si);
     ospite.hidden = !si;
-    inquadra(si); if (!si) requestAnimationFrame(metteDito);
+    inquadra(si && !subito); if (!si) requestAnimationFrame(metteDito);
     return true;
   };
   // il ritorno all'animazione è delicato come la comparsa dei testi: su computer il testo svanisce mentre il disegno
@@ -409,16 +422,17 @@ export function avviaGioco(box) {
     pezzi(fuori).forEach(svanisce);
     fuori._scambio = setTimeout(() => { pezzi(fuori).forEach(pulito); fuori.hidden = true; dentro.hidden = false; pezzi(dentro).forEach(e => appare(e)); }, VIA);
   };
+  let subito = false; // vero mentre chi ricarica rientra: il gioco c'è già, senza scivolo
   const vedi = i => {
     if (i === 'sito') { aggiornaDisegno(); if (ospite.hidden) $('main').dataset.v = 'sito'; else torna(); return; }
     // appena aperto il disegno parte dal centro e scivola a sinistra
-    const aperto = mostraGioco(true); if (aperto) { $('main').dataset.v = 'sito'; void ospite.offsetWidth; }
+    const aperto = mostraGioco(true); if (aperto && !subito) { $('main').dataset.v = 'sito'; void ospite.offsetWidth; }
     $('main').dataset.v = i;
     for (const x of ['intro', 'gioco', 'fine']) $(x).hidden = x !== i;
     $('conti').hidden = false; $('conti').className = i === 'gioco' ? 'flusso' : ''; sonno(); $('tempo').classList.remove('ora'); F.style.paddingTop = '';
     aggiornaDisegno();
     // all'ingresso il disegno resta dov'è e il testo compare piano, come i blocchi del racconto
-    if (aperto && !matchMedia('(prefers-reduced-motion:reduce)').matches) queueMicrotask(() => viste().forEach(e => appare(e, 150)));
+    if (aperto && !subito && !matchMedia('(prefers-reduced-motion:reduce)').matches) queueMicrotask(() => viste().forEach(e => appare(e, 150)));
   };
   // il richiamo quando i confetti sono asciutti: una campanella lontana, un tocco solo
   const campanella = (a, o, t) => [[1, .16, 1.8], [2.01, .05, 1.1], [2.76, .035, .7], [5.4, .008, .25]].forEach(([m, v, l]) => { const s = a.createOscillator(), g = a.createGain(); s.frequency.value = 523 * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0005, t + l); s.connect(g).connect(o); s.start(t); s.stop(t + l + .05); });
@@ -468,7 +482,7 @@ export function avviaGioco(box) {
 
   // l'apertura: l'animazione del sito. Un clic e al suo posto compare il gioco
   const sito = () => { ferma(); S = nuovo(); S.fase = 'sito'; vedi('sito'); };
-  const entra = () => { if (S.fase === 'sito') { apriAudio(); musica.prepara(); scorre(riapri); } };
+  const entra = () => { if (S.fase === 'sito') { apriAudio(); scorre(riapri); } };
 
   // la bassina
   const gioco = () => { ferma(); soli = false; centra(); S.fase = 'gioco'; allinea(); vedi('gioco'); clearTimeout($('comandi')._scambio); clearTimeout($('zuppa')._scambio); clearTimeout(avvisoT); avvisoT = 0; $('mancano').textContent = ''; $('comandi').hidden = false; $('comandi').style.visibility = ''; $('zuppa').hidden = true; suonato = false; prima = Date.now(); disegna(); };
@@ -478,7 +492,7 @@ export function avviaGioco(box) {
   let prestoFino = 0; // gli avvisi restano 5 secondi: «Aspetta 7 minuti…» una volta sola per lotto, «Son troppo bagnati» a ogni bagnata dalla 4ª alla 10ª
   const manca = () => S.ultima === null ? 0 : Math.max(0, attesa() - (S.t - S.ultima));
   const bagna = () => {
-    if (S.fase !== 'gioco' || S.pausa || S.n >= TOT) return; // dopo l'ultima si aspetta soltanto: niente zuppa a lotto finito
+    if (S.fase !== 'gioco' || S.pausa || S.n >= TOT || !libera()) return; // dopo l'ultima si aspetta soltanto: niente zuppa a lotto finito
     apriAudio();
     if (manca() === 0 && S.n < TOT) {
       if (!S.n) { // la prima bagnata: il tempo parte qui, e il server apre il lotto con la sua ora
@@ -538,14 +552,14 @@ export function avviaGioco(box) {
   };
   const disegna = () => {
     sonno(); { const s = S.n >= TOT && !S.pausa; if (s !== soli) { soli = s; centra(); } }
-    const m = manca(), b = $('bagna'), fine = S.n >= TOT, ora = !S.pausa && !fine && m === 0; b.disabled = S.pausa || fine;
+    const m = manca(), b = $('bagna'), fine = S.n >= TOT, sveglia = libera(), ora = !S.pausa && !fine && sveglia && m === 0; b.disabled = S.pausa || fine || !sveglia;
     const et = S.n || !S.daCapo ? 'Bagna' : 'Ricominciamo'; b.dataset.t = et; if ($('parola').textContent !== T(et)) $('parola').textContent = T(et);
-    aggiornaDisegno();
     const attendi = !S.pausa && m > 0 && Date.now() < aspetta, troppo = !S.pausa && S.versate > TROPPE && m > 0 && Date.now() < prestoFino,
       // ha bagnato prima del tempo, ma non ancora troppo: gli si spiega che il tasto deve tornare arancione
       presto = !S.pausa && S.versate > 1 && !troppo && m > 0 && Date.now() < prestoFino,
       r = attendi ? T('Ora non puoi fare pausa! Aspetta che i confetti asciughino.') : S.pausa ? T('I confetti non si finiranno da soli: quando preferisci, si può riprendere.') : troppo ? T('Son troppo bagnati, si asciugheranno in più tempo!') : presto ? T('Aspetta 7 minuti prima di bagnare. Il tasto tornerà arancione.') : T('Bagnate rimanenti: ') + (TOT - S.n);
-    $('pausa').classList.toggle('spenta', !S.pausa && m > 0);
+    // spenta finché non si è bagnato la prima volta, e mentre Simona fa un gesto
+    $('pausa').disabled = !S.n || (fine && !S.pausa) || !sveglia; $('pausa').classList.toggle('spenta', $('pausa').disabled || !S.pausa && m > 0);
     avviso({ r, tipo: attendi ? 'attendi' : S.pausa ? 'pausa' : troppo ? 'troppo' : presto ? 'presto' : 'conto', peso: troppo ? 700 : '', lungo: S.pausa || attendi || presto, riposo: S.pausa, spenta: attendi });
     b.classList.toggle('ora', ora); $('tempo').classList.toggle('ora', ora); b.style.opacity = S.pausa || fine ? .35 : 1; $('parola').style.setProperty('--m', S.n || !S.daCapo ? 1 - m / attesa() : 0);
     const t = ora ? T('Bagnare') : ''; if ($('bagnare').textContent !== t) $('bagnare').textContent = t;
@@ -581,18 +595,21 @@ export function avviaGioco(box) {
       return s;
     } catch { return null; }
   };
-  // la memoria della scheda vale solo ricaricando (o tornando indietro dalla cache): una scheda chiusa e riaperta non ritrova il lotto
-  let ricaricata = performance.getEntriesByType?.('navigation')[0]?.type === 'reload';
-  const ritrova = () => { if (!ricaricata) try { sessionStorage.removeItem(LOTTO); } catch {} return legge('sessionStorage') || legge('localStorage'); };
-  const lascia = () => { if (S.fase === 'gioco') segna(); if (S.fase === 'gioco' && !S.pausa && S.n) scriviLotto('sessionStorage', { ...S, pausa: true, pausette: (S.pausette || 0) + 1, scheda: false }); else if (S.fase === 'gioco' && S.pausa) salva(); };
+  const ritrova = () => legge('sessionStorage') || legge('localStorage');
+  // questa scheda era sul gioco quando è stata lasciata: ricaricando si rientra subito. Chi arriva da un link o dall'indirizzo trova la home
+  // (la stessa domanda la fa index.html, per non mostrare la home mentre il gioco si carica)
+  const DENTRO = 'caramelle-dentro';
+  const eraDentro = () => { try { return sessionStorage.getItem(DENTRO) === '1'; } catch { return false; } };
+  const ricaricata = () => performance.getEntriesByType?.('navigation')[0]?.type !== 'navigate' || !!document.wasDiscarded;
+  const lascia = () => { try { S.fase === 'gioco' || S.fase === 'fine' ? sessionStorage.setItem(DENTRO, '1') : sessionStorage.removeItem(DENTRO); } catch {} if (S.fase === 'gioco') segna(); if (S.fase === 'gioco' && !S.pausa && S.n) scriviLotto('sessionStorage', { ...S, pausa: true, pausette: (S.pausette || 0) + 1, scheda: false }); else if (S.fase === 'gioco' && S.pausa) salva(); };
   addEventListener('pagehide', lascia);
   document.addEventListener('visibilitychange', () => { if (document.hidden) lascia(); else if (S.fase === 'gioco' && !S.pausa) try { sessionStorage.removeItem(LOTTO); } catch {} });
   const pausa = () => {
-    if (S.fase !== 'gioco') return; if (!S.pausa && manca() > 0) { aspetta = Date.now() + 5000; disegna(); return; }
-    S.pausa = !S.pausa; delete S.scheda; if (S.L) server.evento(S.L, S.pausa ? 'pausa' : 'riprendi');
+    if (S.fase !== 'gioco' || !S.n || (S.n >= TOT && !S.pausa) || !libera()) return; if (!S.pausa && manca() > 0) { aspetta = Date.now() + 5000; disegna(); return; }
+    S.pausa = ascolta = !S.pausa; delete S.scheda; if (S.L) server.evento(S.L, S.pausa ? 'pausa' : 'riprendi');
     if (S.pausa) { S.pausette = (S.pausette || 0) + 1; salva(); } else scorda(); apriAudio(); if (S.pausa) { musica.prepara(); musica.carica(); } disegna();
   };
-  $('bagna').onclick = e => { e.stopPropagation(); bagna(); }; $('pausa').onclick = pausa; $('scena').addEventListener('pointerdown', bagna);
+  $('bagna').onclick = e => { e.stopPropagation(); bagna(); }; $('pausa').onclick = pausa; $('scena').addEventListener('click', bagna); // click, non pointerdown: scorrere la pagina col dito sul disegno non bagna
   // in bassina la barra versa sempre, anche dopo un clic su un pulsante (i pulsanti si usano con Invio)
   addEventListener('keydown', e => { if (e.code !== 'Space' || S.fase !== 'gioco' && S.fase !== 'zuppa' || !tastoMio(e)) return; e.preventDefault(); const t = e.composedPath()[0]; if (t?.tagName === 'BUTTON') t.blur(); if (!e.repeat) bagna(); });
   addEventListener('keyup', e => { const t = e.composedPath()[0]; if (e.code === 'Space' && t?.tagName === 'BUTTON' && (S.fase === 'gioco' || S.fase === 'zuppa') && tastoMio(e)) e.preventDefault(); });
@@ -619,8 +636,12 @@ export function avviaGioco(box) {
         .then(r => { if (r?.ok && typeof r.regolare === 'boolean' && S.L === L) { S.verdetto = r.regolare; if (S.fase === 'fine') salva(); } });
     }
     server.nomi().then(n => { nomi = n; });
-    // i contatori arrivano a 30 ore, diventano arancioni, e sotto arriva la freccia. È FATTA! arriva da sola dopo 10 secondi: il tempo di vedere tutto il finale
-    const b = nuovaFreccia(); $('gioco').append(b); b.onclick = () => prosegui(); b.style.animationDelay = '2.2s'; passa(b, 2200, 7800, dopoFinita); sale(); dopo(1400, () => { $('conti').classList.add('finito'); suona(); });
+    // i contatori arrivano a 30 ore, diventano arancioni, e sotto arriva la freccia, ma solo a scena finita: il finale non si può tagliare. Da lì È FATTA! arriva da sola dopo 3 secondi
+    const dopoScena = () => {
+      if (S.fase !== 'fine' || $('prosegui')) return; if (!libera()) return requestAnimationFrame(dopoScena);
+      const b = nuovaFreccia(); $('gioco').append(b); b.onclick = () => prosegui(); passa(b, 500, 2500, dopoFinita);
+    };
+    requestAnimationFrame(dopoScena); sale(); dopo(1400, () => { $('conti').classList.add('finito'); suona(); });
   };
   const dopoFinita = () => S.verdetto === false ? nonTorna() : elenco();
   // l'elenco: i tempi sommati danno il totale
@@ -648,6 +669,8 @@ export function avviaGioco(box) {
   const passa = (b, da, ms, avanti) => { ferma(); delete b.dataset.ok; const f = b.lastElementChild; f.setAttribute('class', 'corsa'); void b.offsetWidth; f.style.setProperty('--d', ms + 'ms'); b.prossimo = avanti; dopo(da, () => { b.dataset.ok = 1; f.setAttribute('class', 'corsa corre'); }); dopo(da + ms, () => avanti()); };
   const prosegui = () => { const b = $('prosegui'); if (b?.dataset.ok) b.prossimo(); };
   F.addEventListener('click', prosegui);
+  // durante il finale la barra non fa niente, nemmeno scorrere la pagina
+  addEventListener('keydown', e => { if (e.code === 'Space' && S.fase === 'fine' && !$('gioco').hidden && !$('prosegui') && tastoMio(e)) e.preventDefault(); });
   addEventListener('keydown', e => { if ($('prosegui') && tastoMio(e) && (e.code === 'Space' || e.key === 'ArrowRight')) { e.preventDefault(); if (!e.repeat) prosegui(); } });
   // ogni schermata è già composta e si scopre a tempo: niente si sposta
   const poi = (s, e) => { e.style.animationDelay = s + 's'; return e; };
@@ -702,13 +725,20 @@ export function avviaGioco(box) {
 
   const riapri = () => {
     // niente da ritrovare (scheda chiusa senza pausetta, o primo arrivo): si riparte da zero, orologio e tentativi compresi
-    const l = ritrova(); if (!l) { dimentica(); return intro(); } S = l;
+    const l = ritrova(); if (!l) { dimentica(); return intro(); } S = l; ascolta = false; mostra.zuc = zucchero(); // in silenzio, e coi chili già giusti: in pausetta i contatori non salgono
     if (S.fase === 'fine') { allinea(); return S.verdetto === false ? nonTorna() : elenco(); }
     try { sessionStorage.removeItem(LOTTO); } catch {}
     if (S.dalla) { if (S.L) server.evento(S.L, 'pausa', {}, S.dalla); delete S.dalla; } // la pausetta è cominciata quando si è lasciata la pagina
-    gioco(); salva(); musica.carica();
+    gioco(); salva();
   };
-  // il tasto indietro del browser può riportare la pagina com'era: si torna all'animazione, e cliccandola alla pausetta
-  addEventListener('pageshow', e => { if (e.persisted) { ricaricata = true; sito(); } });
-  sito();
+  // chi ricarica o torna indietro mentre è nel gioco ci rientra subito, in Pausetta: bassina già ferma e Simona che dorme.
+  // Il disegno riparte pulito da apertura e fermo, così animazione.js lo compone già addormentato
+  const rientra = () => {
+    subito = true; ospite.classList.add('subito'); disegno.stato('apertura'); disegno.stato('fermo', false);
+    riapri(); subito = false; setTimeout(() => ospite.classList.remove('subito'), 150);
+  };
+  // il tasto indietro del browser può riportare la pagina com'era
+  addEventListener('pageshow', e => { if (e.persisted) eraDentro() && ritrova() ? rientra() : sito(); });
+  eraDentro() && ricaricata() && ritrova() ? rientra() : sito();
+  segui();
 }
