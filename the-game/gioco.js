@@ -514,10 +514,10 @@ export function avviaGioco(box) {
     }
     disegno.versa(); if (S.versate > ZUPPA) return zuppa(); disegna();
   };
-  // più di 10 bagnate di fila: è una zuppa. Il testo prende il posto dei pulsanti, dopo 5 secondi si riparte da capo con "Ricominciamo"
+  // più di 10 bagnate di fila: è una zuppa. Il testo prende il posto dei pulsanti, dopo 10 secondi si riparte da capo con "Ricominciamo"
   const zuppa = () => {
     segna(); if (S.L) server.evento(S.L, 'zuppa'); butta(); ferma(); S.fase = 'zuppa'; allinea(); aggiornaDisegno(); scambia($('comandi'), $('zuppa')); $('tempo').classList.remove('ora');
-    dopo(5000, () => sfuma(() => { S = nuovo(); S.daCapo = true; gioco(); }));
+    dopo(10000, () => sfuma(() => { S = nuovo(); S.daCapo = true; gioco(); }));
   };
   // in pausetta i contatori si spengono e compare il tempo di riposo, che riparte da quello delle pausette prima
   const orologio = s => cifre(Math.floor(s / 3600) + ':' + due(Math.floor(s / 60) % 60) + ':' + due(Math.floor(s) % 60));
