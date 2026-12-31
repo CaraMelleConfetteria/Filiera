@@ -5,20 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pagina non trovata – CaraMelle</title>
   <meta name="robots" content="noindex">
-  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;700&display=swap" rel="stylesheet" />
+  <link href="/font/raleway.css" rel="stylesheet" />
   <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.9.4/dist/dotlottie-wc.js" type="module"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --scuro: #353838;
-      --chiaro: #6f7070;
+      --scuro: #1a1a1a;
+      --chiaro: #707070;
       --orange: #ff7700;
-      --bg: #fff;
+      --bg: #faf9f6;
     }
     body {
       font-family: 'Raleway', sans-serif;
       background: var(--bg);
       color: var(--scuro);
+      font-variant-numeric: lining-nums;
       min-height: 100vh;
       min-height: 100dvh;
       display: flex;
@@ -72,22 +73,22 @@
     }
     .titolo {
       font-weight: 700;
-      font-size: 15px;
-      letter-spacing: 0.02em;
+      font-size: 18px;
       text-transform: uppercase;
       color: var(--scuro);
-      line-height: 1.4;
+      line-height: 1.3;
     }
     .sotto {
-      font-weight: 300;
-      font-size: 15px;
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 1.6;
       color: var(--chiaro);
       margin-top: 6px;
     }
     /* Stessa convenzione del sito: scuro a riposo, arancione al passaggio. */
     .sotto a {
-      font-weight: 700;
-      font-size: 13px;
+      font-weight: 600;
+      font-size: 14px;
       color: var(--scuro);
       text-decoration: none;
       transition: color .2s ease;

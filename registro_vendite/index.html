@@ -4,8 +4,10 @@
 <meta charset="UTF-8">
 <title>Confetteria di Valle - Vendite</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="../font/raleway.css" rel="stylesheet">
 <style>
+/* pulsanti e campi non ereditano la forma delle cifre: va detta qui */
+button, input, select, textarea { font-family: inherit; font-variant-numeric: lining-nums tabular-nums; }
 * {
 margin: 0;
 padding: 0;
@@ -14,8 +16,10 @@ touch-action: manipulation;
 }
 
 body {
-font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-background: #fafafa;
+font-family: 'Raleway', -apple-system, BlinkMacSystemFont, sans-serif;
+/* cifre alte e tutte larghe uguali: gli importi restano in colonna */
+font-variant-numeric: lining-nums tabular-nums;
+background: #faf9f6;
 color: #1a1a1a;
 line-height: 1.5;
 }
@@ -68,10 +72,10 @@ margin-bottom: -18%;
    Perciò sta sotto, piccolo e in grigio — dice dove sei, non chi sei. */
 .main-title {
 font-size: 0.85rem;
-font-weight: 500;
+font-weight: 600;
 letter-spacing: 0.08em;
 text-transform: uppercase;
-color: #999;
+color: #707070;
 text-align: center;
 /* Il -18% qui sopra riporta il sottotitolo a filo del disegno; questi 15px
    sono l'aria che ci si vuole in mezzo. Due cose diverse, due regole diverse:
@@ -92,7 +96,7 @@ min-height: 60vh;
 
 .type-button {
 background: white;
-border: 2px solid #e5e5e5;
+border: 1px solid #e8e8e8;
 border-radius: 12px;
 padding: 32px 24px;
 text-align: center;
@@ -105,8 +109,8 @@ max-width: 90%;
 }
 
 .type-button:hover {
-border-color: #ff8c42;
-background: #fafafa;
+border-color: #ff7700;
+background: #faf9f6;
 }
 
 .type-button h3 {
@@ -117,7 +121,7 @@ color: #1a1a1a;
 }
 
 .type-button p {
-color: #666;
+color: #707070;
 font-size: 0.9rem;
 }
 
@@ -126,7 +130,7 @@ font-size: 0.9rem;
 background: white;
 border-radius: 16px;
 padding: 32px;
-border: 1px solid #e5e5e5;
+border: 1px solid #e8e8e8;
 }
 
 .form-header {
@@ -135,7 +139,7 @@ align-items: center;
 justify-content: space-between;
 margin-bottom: 32px;
 padding-bottom: 16px;
-border-bottom: 1px solid #e5e5e5;
+border-bottom: 1px solid #e8e8e8;
 }
 
 .form-title h2 {
@@ -145,18 +149,18 @@ color: #1a1a1a;
 }
 
 .back-button {
-background: #f5f5f5;
+background: #faf9f6;
 border: none;
 padding: 8px 16px;
 border-radius: 8px;
 cursor: pointer;
 font-size: 0.9rem;
-color: #666;
+color: #707070;
 transition: all 0.2s ease;
 }
 
 .back-button:hover {
-background: #e5e5e5;
+background: #e8e8e8;
 }
 
 /* Form Groups */
@@ -167,7 +171,7 @@ margin-bottom: 24px;
 .form-group label {
 display: block;
 margin-bottom: 8px;
-font-weight: 500;
+font-weight: 600;
 color: #1a1a1a;
 font-size: 0.9rem;
 }
@@ -175,7 +179,7 @@ font-size: 0.9rem;
 .form-control {
 width: 100%;
 padding: 12px 16px;
-border: 2px solid #e5e5e5;
+border: 1px solid #e8e8e8;
 border-radius: 8px;
 font-size: 1rem;
 transition: border-color 0.2s ease;
@@ -206,34 +210,34 @@ align-items: center;
 justify-content: center;
 padding: 12px 16px;
 background: white;
-border: 2px solid #e5e5e5;
+border: 1px solid #e8e8e8;
 border-radius: 8px;
 font-weight: 400;
-color: #999;
+color: #707070;
 min-height: 64px;
 font-size: 1.3rem;
 }
 
 
 .resto-display.positive {
-background: #d4edda;
-border-color: #c3e6cb;
-color: #155724;
+background: #fcfbfa;
+border-color: #2e7d32;
+color: #2e7d32;
 font-weight: 600;
 }
 
 .resto-display.negative {
-background: #f8d7da;
-border-color: #f5c6cb;
-color: #721c24;
+background: #fcfbfa;
+border-color: #c62828;
+color: #c62828;
 font-weight: 600;
 }
 
 /* Payment Button Style */
 .payment-button {
 padding: 16px;
-background: #fafafa;
-border: 1px solid #e5e5e5;
+background: #faf9f6;
+border: 1px solid #e8e8e8;
 border-radius: 8px;
 cursor: pointer;
 transition: all 0.2s ease;
@@ -245,8 +249,11 @@ justify-content: center;
 min-height: 56px;
 }
 
+/* quattro caselle in fila: sul telefono ci stanno solo con meno margine */
+.payment-button[data-giorni], .payment-button[data-metodo] { padding-left: 4px; padding-right: 4px; min-width: 0; }
+
 .payment-button:hover {
-background: #f0f0f0;
+background: #e8e8e8;
 }
 
 .payment-button:active {
@@ -254,8 +261,8 @@ animation: pulse 0.2s ease;
 }
 
 .payment-button.selected {
-background: #ff8c42;
-border-color: #ff8c42;
+background: #ff7700;
+border-color: #ff7700;
 }
 
 .payment-button.selected .payment-name {
@@ -285,8 +292,8 @@ opacity: .4;
    premuto — e non c'e' niente da leggere per sapere se puo' andare avanti.
    Il perche', quando serve, sta scritto sotto. */
 .payment-button.selected.pagato {
-background: #1e8e3e;
-border-color: #1e8e3e;
+background: #2e7d32;
+border-color: #2e7d32;
 }
 
 .payment-button.selected.guasto {
@@ -295,7 +302,7 @@ border-color: #c62828;
 }
 
 .payment-name {
-font-weight: 500;
+font-weight: 600;
 color: #1a1a1a;
 font-size: 1rem;
 }
@@ -318,18 +325,18 @@ cursor: pointer;
 width: 18px;
 height: 18px;
 cursor: pointer;
-accent-color: #ff8c42;
+accent-color: #ff7700;
 border-radius: 50%;
 appearance: none;
-border: 2px solid #e5e5e5;
+border: 1px solid #e8e8e8;
 background: white;
 position: relative;
 transition: all 0.2s ease;
 }
 
 .checkbox-item input[type="checkbox"]:checked {
-background: #ff8c42;
-border-color: #ff8c42;
+background: #ff7700;
+border-color: #ff7700;
 }
 
 .checkbox-item input[type="checkbox"]:checked::after {
@@ -360,7 +367,7 @@ font-weight: 600;
 color: #1a1a1a;
 margin-bottom: 16px;
 padding: 12px 0;
-border-bottom: 1px solid #e5e5e5;
+border-bottom: 1px solid #e8e8e8;
 }
 
 .products-grid {
@@ -373,14 +380,14 @@ gap: 12px;
 display: flex;
 align-items: stretch;
 border-radius: 8px;
-border: 1px solid #e5e5e5;
+border: 1px solid #e8e8e8;
 overflow: hidden;
 }
 
 .product-clickable {
 flex: 1;
 padding: 16px;
-background: #fafafa;
+background: #faf9f6;
 cursor: pointer;
 transition: all 0.2s ease;
 border: none;
@@ -396,7 +403,7 @@ user-select: none;
 }
 
 .product-clickable:hover {
-background: #f0f0f0;
+background: #e8e8e8;
 }
 
 .product-clickable:active {
@@ -414,7 +421,7 @@ outline: none;
 }
 
 .product-clickable.selected {
-background: #ff8c42;
+background: #ff7700;
 }
 
 .product-clickable.selected .product-name {
@@ -422,7 +429,7 @@ color: white;
 }
 
 .product-name {
-font-weight: 500;
+font-weight: 600;
 color: #1a1a1a;
 font-size: 1rem;
 }
@@ -431,7 +438,7 @@ font-size: 1rem;
 display: flex;
 align-items: center;
 background: white;
-border-left: 1px solid #e5e5e5;
+border-left: 1px solid #e8e8e8;
 padding-right: 12px;
 }
 
@@ -439,16 +446,16 @@ padding-right: 12px;
 min-width: 60px;
 padding: 16px 20px;
 text-align: center;
-font-weight: 500;
+font-weight: 600;
 color: #1a1a1a;
 font-size: 1.1rem;
 background: white;
-border-left: 1px solid #e5e5e5;
+border-left: 1px solid #e8e8e8;
 transition: all 0.2s ease;
 }
 
 .quantity-display.selected {
-color: #ff8c42;
+color: #ff7700;
 font-weight: 700;
 }
 
@@ -456,7 +463,7 @@ font-weight: 700;
 cursor: pointer;
 font-size: 1.4rem;
 font-weight: 700;
-color: #ff8c42;
+color: #ff7700;
 opacity: 0;
 transform: scale(0.8);
 transition: all 0.2s ease;
@@ -472,7 +479,7 @@ transform: scale(1);
 }
 
 .quantity-minus:hover {
-color: #e6782a;
+color: #ff7700;
 }
 
 /* Sfuso Product Item */
@@ -481,15 +488,15 @@ display: flex;
 align-items: center;
 justify-content: space-between;
 padding: 16px;
-background: #fafafa;
+background: #faf9f6;
 border-radius: 8px;
-border: 1px solid #e5e5e5;
+border: 1px solid #e8e8e8;
 gap: 16px;
 transition: background-color 0.2s ease;
 }
 
 .sfuso-item.selected {
-background: #ff8c42;
+background: #ff7700;
 }
 
 .sfuso-item.selected .sfuso-name,
@@ -506,7 +513,7 @@ flex: 1;
 }
 
 .sfuso-name {
-font-weight: 500;
+font-weight: 600;
 color: #1a1a1a;
 font-size: 1rem;
 }
@@ -514,7 +521,7 @@ font-size: 1rem;
 .sfuso-price {
 font-size: 0.85rem;
 font-weight: 600;
-color: #666;
+color: #707070;
 }
 
 .sfuso-input-container {
@@ -525,8 +532,8 @@ gap: 8px;
 
 .sfuso-calculated {
 font-size: 0.85rem;
-color: #999;
-font-weight: 500;
+color: #707070;
+font-weight: 600;
 min-width: 60px;
 text-align: right;
 }
@@ -579,23 +586,23 @@ input[type=number] {
 
 /* Accordion for Sfuso */
 .accordion {
-border: 1px solid #e5e5e5;
+border: 1px solid #e8e8e8;
 border-radius: 8px;
 overflow: hidden;
 }
 
 .accordion summary {
-background: #e0e0e0;
+background: #e8e8e8;
 padding: 16px;
 cursor: pointer;
 list-style: none;
-font-weight: 500;
+font-weight: 600;
 transition: background-color 0.2s ease;
 position: relative;
 }
 
 .accordion summary:hover {
-background: #d0d0d0;
+background: #cccccc;
 }
 
 .accordion summary::before {
@@ -624,12 +631,12 @@ justify-content: center;
 gap: 12px;
 margin-bottom: 24px;
 padding: 16px;
-background: #f5f5f5;
+background: #faf9f6;
 border-radius: 8px;
 }
 
 .toggle-label {
-font-weight: 500;
+font-weight: 600;
 color: #1a1a1a;
 font-size: 0.9rem;
 }
@@ -653,7 +660,7 @@ top: 0;
 left: 0;
 right: 0;
 bottom: 0;
-background-color: #ccc;
+background-color: #cccccc;
 transition: 0.3s;
 border-radius: 30px;
 }
@@ -671,7 +678,7 @@ border-radius: 50%;
 }
 
 input:checked + .toggle-slider {
-background-color: #ff8c42;
+background-color: #ff7700;
 }
 
 input:checked + .toggle-slider:before {
@@ -680,7 +687,7 @@ transform: translateX(30px);
 
 /* Totals */
 .totals-section {
-background: #ff8c42;
+background: #ff7700;
 padding: 24px;
 border-radius: 12px;
 margin: 32px 0;
@@ -689,7 +696,7 @@ text-align: center;
 
 .totals-section h3 {
 font-size: 1.1rem;
-font-weight: 500;
+font-weight: 600;
 color: rgba(255, 255, 255, 0.9);
 margin-bottom: 8px;
 }
@@ -726,7 +733,7 @@ color: white;
 border: none;
 padding: 16px 48px;
 font-size: 1rem;
-font-weight: 500;
+font-weight: 600;
 border-radius: 8px;
 cursor: pointer;
 transition: all 0.2s ease;
@@ -742,7 +749,7 @@ transform: translateY(1px);
 /* SPENTO: manca ancora qualcosa. Prodotti, metodo di pagamento, oppure il
    cliente non ha ancora confermato sul lettore o sul telefono. */
 .submit-btn:disabled {
-background: #999;
+background: #707070;
 cursor: not-allowed;
 transform: none;
 }
@@ -750,39 +757,39 @@ transform: none;
 /* VERDE: si puo' procedere. Tutti i passaggi fatti, oppure e' la strada di
    WhatsApp. E' l'unico momento in cui il pulsante invita a premerlo. */
 .submit-btn.pronto:not(:disabled) {
-background: #28a745;
+background: #2e7d32;
 }
 
 /* Submit Button Success State */
 .submit-btn.success {
-background: #28a745 !important;
+background: #2e7d32 !important;
 color: white !important;
 }
 
 .submit-btn.success:hover {
-background: #28a745 !important;
+background: #2e7d32 !important;
 transform: none !important;
 }
 
 /* Submit Button Error State */
 .submit-btn.error {
-background: #dc3545 !important;
+background: #c62828 !important;
 color: white !important;
 }
 
 .submit-btn.error:hover {
-background: #dc3545 !important;
+background: #c62828 !important;
 transform: none !important;
 }
 
 /* Submit Button Invite State */
 .submit-btn.invite {
-background: #28a745 !important;
+background: #2e7d32 !important;
 color: white !important;
 }
 
 .submit-btn.invite:hover:not(:disabled) {
-background: #218838 !important;
+background: #2e7d32 !important;
 }
 
 /* Response Messages */
@@ -791,19 +798,19 @@ margin-top: 24px;
 padding: 16px;
 border-radius: 8px;
 text-align: center;
-font-weight: 500;
+font-weight: 600;
 }
 
 .response-message.success {
-background: #d4edda;
-color: #155724;
-border: 1px solid #c3e6cb;
+background: #fcfbfa;
+color: #2e7d32;
+border: 1px solid #2e7d32;
 }
 
 .response-message.error {
-background: #f8d7da;
-color: #721c24;
-border: 1px solid #f5c6cb;
+background: #fcfbfa;
+color: #c62828;
+border: 1px solid #c62828;
 }
 
 /* Stili per la selezione prodotti */
@@ -812,16 +819,16 @@ display: flex;
 align-items: center;
 justify-content: space-between;
 padding: 20px;
-background: #fafafa;
+background: #faf9f6;
 border-radius: 8px;
-border: 1px solid #e5e5e5;
+border: 1px solid #e8e8e8;
 margin-bottom: 8px;
 cursor: pointer;
 transition: all 0.2s ease;
 }
 
 .product-selector:hover {
-background: #f0f0f0;
+background: #e8e8e8;
 transform: translateY(-1px);
 }
 
@@ -830,8 +837,8 @@ animation: pulse 0.2s ease;
 }
 
 .product-selector.selected {
-background: #ff8c42;
-border-color: #ff8c42;
+background: #ff7700;
+border-color: #ff7700;
 transform: scale(1.02);
 }
 
@@ -841,7 +848,7 @@ color: white;
 }
 
 .product-selector-name {
-font-weight: 500;
+font-weight: 600;
 color: #1a1a1a;
 font-size: 1.1rem;
 }
@@ -849,7 +856,7 @@ font-size: 1.1rem;
 .product-selector-price {
 font-size: 1rem;
 font-weight: 600;
-color: #666;
+color: #707070;
 }
 
 .sfuso-selector {
@@ -857,16 +864,16 @@ display: flex;
 align-items: center;
 justify-content: space-between;
 padding: 20px;
-background: #fafafa;
+background: #faf9f6;
 border-radius: 8px;
-border: 1px solid #e5e5e5;
+border: 1px solid #e8e8e8;
 margin-bottom: 8px;
 cursor: pointer;
 transition: all 0.2s ease;
 }
 
 .sfuso-selector:hover {
-background: #f0f0f0;
+background: #e8e8e8;
 transform: translateY(-1px);
 }
 
@@ -875,8 +882,8 @@ animation: pulse 0.2s ease;
 }
 
 .sfuso-selector.selected {
-background: #ff8c42;
-border-color: #ff8c42;
+background: #ff7700;
+border-color: #ff7700;
 transform: scale(1.02);
 }
 
@@ -886,7 +893,7 @@ color: white;
 }
 
 .sfuso-selector-name {
-font-weight: 500;
+font-weight: 600;
 color: #1a1a1a;
 font-size: 1.1rem;
 }
@@ -894,7 +901,7 @@ font-size: 1.1rem;
 .sfuso-selector-price {
 font-size: 1rem;
 font-weight: 600;
-color: #666;
+color: #707070;
 }
 
 /* Success Overlay */
@@ -925,7 +932,6 @@ max-width: 500px;
 width: 90%;
 max-height: 80vh;
 overflow-y: auto;
-box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 position: relative;
 animation: slideIn 0.3s ease;
 }
@@ -945,7 +951,7 @@ opacity: 1;
 position: absolute;
 top: 16px;
 right: 16px;
-background: #f5f5f5;
+background: #faf9f6;
 border: none;
 width: 32px;
 height: 32px;
@@ -959,7 +965,7 @@ justify-content: center;
 }
 
 .success-overlay-close:hover {
-background: #e0e0e0;
+background: #e8e8e8;
 }
 
 .success-overlay-content h3 {
@@ -973,7 +979,7 @@ text-align: center;
 display: inline-block;
 width: 40px;
 height: 40px;
-background: #28a745;
+background: #2e7d32;
 color: white;
 border-radius: 50%;
 line-height: 40px;
@@ -998,7 +1004,7 @@ padding: 0;
 
 .success-overlay-products li {
 padding: 8px 0;
-border-bottom: 1px solid #e5e5e5;
+border-bottom: 1px solid #e8e8e8;
 }
 
 .success-overlay-products li:last-child {
@@ -1007,11 +1013,11 @@ border-bottom: none;
 
 .success-overlay-timer {
 text-align: center;
-color: #666;
+color: #707070;
 font-size: 0.9rem;
 margin-top: 24px;
 padding-top: 16px;
-border-top: 1px solid #e5e5e5;
+border-top: 1px solid #e8e8e8;
 }
 
 /* Utilities */
@@ -1116,7 +1122,6 @@ display: flex;
 align-items: center;
 justify-content: center;
 gap: 4px;
-box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 z-index: 1000;
 transition: all 0.3s ease;
 color: white;
@@ -1130,17 +1135,17 @@ top: 10px;
 }
 
 .connection-indicator.online {
-background: #4CAF50;
+background: #2e7d32;
 }
 
 .connection-indicator.offline {
-background: #f44336;
+background: #c62828;
 animation: pulse-connection 2s infinite;
 }
 
 .backup-button {
 top: 106px;
-background: #2196F3;
+background: #1976d2;
 cursor: pointer;
 }
 
@@ -1164,7 +1169,7 @@ cursor: pointer;
 }
 
 .fiscalita-toggle.attivo {
-background: #4CAF50;
+background: #2e7d32;
 }
 
 /* Rosso pieno, fermo. C'era un'animazione di opacità 1→0,7 come sull'indicatore
@@ -1172,7 +1177,7 @@ background: #4CAF50;
    li nota nessuno. Il rosso fisso accanto al verde delle altre due si legge
    meglio di un lampeggio che non lampeggia. */
 .fiscalita-toggle.spento {
-background: #f44336;
+background: #c62828;
 }
 
 /* ═══ STAMPANTE TERMICA ═══
@@ -1191,15 +1196,15 @@ cursor: pointer;
 }
 
 .stampante-toggle.connessa {
-background: #4CAF50;
+background: #2e7d32;
 }
 
 .stampante-toggle.assente {
-background: #9e9e9e;
+background: #707070;
 }
 
 .stampante-toggle.attesa {
-background: #ff9800;
+background: #b26a00;
 }
 
 /* Rossa come la Fiscalità spenta, e per lo stesso motivo: non è uno stato di
@@ -1207,7 +1212,7 @@ background: #ff9800;
    Grigio voleva dire "stampante non ancora collegata, collegala"; rosso vuol
    dire "in questa pagina il Bluetooth non esiste, non c'è niente da premere". */
 .stampante-toggle.nonDisponibile {
-background: #f44336;
+background: #c62828;
 }
 
 @keyframes pulse-connection {
@@ -1228,9 +1233,8 @@ padding: 6px 12px;
 border-radius: 20px;
 font-size: 11px;
 font-weight: 600;
-background: #333;
+background: #1a1a1a;
 color: white;
-box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 transition: all 0.3s ease;
 z-index: 1001;
 min-width: 60px;
@@ -1265,7 +1269,6 @@ font-weight: 700;
 letter-spacing: .02em;
 background: #c62828;
 color: white;
-box-shadow: 0 2px 10px rgba(198,40,40,0.45);
 white-space: nowrap;
 cursor: pointer;
 -webkit-tap-highlight-color: transparent;
@@ -1312,9 +1315,8 @@ padding: 5px 5px 5px 14px;
 border-radius: 20px;
 font-size: 11px;
 font-weight: 600;
-background: #ff8c42;
+background: #ff7700;
 color: white;
-box-shadow: 0 2px 8px rgba(0,0,0,0.15);
 white-space: nowrap;
 transform: translateX(320px);
 transition: transform 0.3s ease;
@@ -1342,19 +1344,19 @@ background: white;
 }
 
 .offline-notification.success {
-background: #4CAF50;
+background: #2e7d32;
 }
 
 .offline-notification.error {
-background: #f44336;
+background: #c62828;
 }
 
 .offline-notification.warning {
-background: #ff9800;
+background: #b26a00;
 }
 
 .offline-notification.info {
-background: #2196F3;
+background: #1976d2;
 }
 
 .backup-info {
@@ -1382,7 +1384,6 @@ padding: 24px;
 border-radius: 12px;
 max-width: 500px;
 width: 90%;
-box-shadow: 0 4px 20px rgba(0,0,0,0.3);
 }
 
 .backup-menu-content h3 {
@@ -1393,7 +1394,7 @@ color: #1a1a1a;
 
 .backup-menu-content p {
 margin: 8px 0;
-color: #666;
+color: #707070;
 font-size: 14px;
 }
 
@@ -1409,14 +1410,14 @@ padding: 12px 16px;
 border: none;
 border-radius: 6px;
 font-size: 14px;
-font-weight: 500;
+font-weight: 600;
 cursor: pointer;
 transition: all 0.2s ease;
 white-space: nowrap;
 }
 
 .backup-menu-buttons button:first-child {
-background: #2196F3;
+background: #1976d2;
 color: white;
 }
 
@@ -1425,30 +1426,30 @@ background: #1976D2;
 }
 
 .backup-menu-buttons button:nth-child(2) {
-background: #4CAF50;
+background: #2e7d32;
 color: white;
 }
 
 .backup-menu-buttons button:nth-child(2):hover {
-background: #388E3C;
+background: #2e7d32;
 }
 
 .backup-menu-buttons button:nth-child(3) {
-background: #f44336;
+background: #c62828;
 color: white;
 }
 
 .backup-menu-buttons button:nth-child(3):hover {
-background: #d32f2f;
+background: #c62828;
 }
 
 .backup-menu-buttons button:last-child {
-background: #f5f5f5;
-color: #666;
+background: #faf9f6;
+color: #707070;
 }
 
 .backup-menu-buttons button:last-child:hover {
-background: #e0e0e0;
+background: #e8e8e8;
 }
 
 /* Pulsante FINE */
@@ -1456,7 +1457,7 @@ background: #e0e0e0;
 position: fixed;
 bottom: 10px;
 right: 10px;
-background: #f44336;
+background: #c62828;
 color: white;
 border: none;
 padding: 6px 12px;
@@ -1468,7 +1469,6 @@ display: flex;
 align-items: center;
 justify-content: center;
 gap: 4px;
-box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 transition: all 0.3s ease;
 z-index: 1000;
 min-width: 60px;
@@ -1477,11 +1477,11 @@ white-space: nowrap;
 }
 
 .fine-button:hover {
-background: #d32f2f;
+background: #c62828;
 }
 
 .fine-button.loading {
-background: #999;
+background: #707070;
 cursor: not-allowed;
 }
 
@@ -1505,7 +1505,6 @@ padding: 24px;
 border-radius: 12px;
 max-width: 400px;
 width: 90%;
-box-shadow: 0 4px 20px rgba(0,0,0,0.3);
 text-align: center;
 }
 
@@ -1517,7 +1516,7 @@ color: #1a1a1a;
 
 .fine-modal-content p {
 margin: 0 0 24px 0;
-color: #666;
+color: #707070;
 font-size: 14px;
 line-height: 1.5;
 }
@@ -1533,27 +1532,27 @@ padding: 12px 20px;
 border: none;
 border-radius: 6px;
 font-size: 14px;
-font-weight: 500;
+font-weight: 600;
 cursor: pointer;
 transition: all 0.2s ease;
 }
 
 .fine-modal-buttons .confirm {
-background: #f44336;
+background: #c62828;
 color: white;
 }
 
 .fine-modal-buttons .confirm:hover {
-background: #d32f2f;
+background: #c62828;
 }
 
 .fine-modal-buttons .cancel {
-background: #f5f5f5;
-color: #666;
+background: #faf9f6;
+color: #707070;
 }
 
 .fine-modal-buttons .cancel:hover {
-background: #e0e0e0;
+background: #e8e8e8;
 }
 </style>
 </head>
@@ -1585,7 +1584,7 @@ background: #e0e0e0;
 <div class="form-header">
 <div class="form-title">
 <h2 id="titoloSelezione">Seleziona Prodotti Disponibili Oggi</h2>
-<p style="color: #666; font-size: 0.9rem; margin-top: 8px;">
+<p style="color: #707070; font-size: 0.9rem; margin-top: 8px;">
 Scegli solo i prodotti che hai in vendita oggi
 </p>
 </div>
@@ -1594,14 +1593,14 @@ Scegli solo i prodotti che hai in vendita oggi
 
 <div class="form-group" id="campoNomeEvento" style="margin-bottom: 32px;">
 <label for="nomeEvento">Nome Evento (opzionale)</label>
-<input type="text" id="nomeEvento" class="form-control" placeholder="es. Mercato di Natale, Fiera del Borgo, ecc." style="color: #ff8c42; font-weight: 600;">
+<input type="text" id="nomeEvento" class="form-control" placeholder="es. Mercato di Natale, Fiera del Borgo, ecc." style="color: #ff7700; font-weight: 600;">
 <style>
 #nomeEvento::placeholder {
-color: #666 !important;
+color: #707070 !important;
 font-weight: 400 !important;
 }
 </style>
-<p style="color: #999; font-size: 0.8rem; margin-top: 4px;">
+<p style="color: #707070; font-size: 0.8rem; margin-top: 4px;">
 Se inserito, apparirà nelle vendite per identificare l'evento
 </p>
 </div>
@@ -1624,7 +1623,7 @@ Se inserito, apparirà nelle vendite per identificare l'evento
 <button class="submit-btn" id="btnConfermaSelez">
 Continua con i prodotti selezionati
 </button>
-<div style="text-align: center; margin-top: 12px; font-size: 0.9rem; color: #ff8c42;">
+<div style="text-align: center; margin-top: 12px; font-size: 0.9rem; color: #ff7700;">
 <span id="contatoreProdotti">Nessun prodotto selezionato</span>
 </div>
 </div>
@@ -1659,7 +1658,7 @@ Continua con i prodotti selezionati
     <label for="numeroFattura" style="margin:0;white-space:nowrap">Fattura n.</label>
     <input type="number" id="numeroFattura" class="form-control" min="1" step="1"
            style="flex:0 0 110px" inputmode="numeric">
-    <span id="numeroFatturaNota" style="font-size:13px;color:#777"></span>
+    <span id="numeroFatturaNota" style="font-size:13px;color:#707070"></span>
   </div>
 
   <!-- Come paga il negozio. Sta FUORI dal blocco della scadenza perché vale
@@ -1681,11 +1680,11 @@ Continua con i prodotti selezionati
        insieme al numero: senza fattura non c'è niente da far scadere. -->
   <div id="bloccoScadenza">
   <label style="display:block;margin-bottom:8px">Scadenza pagamento</label>
-  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px">
+  <div style="display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:8px;margin-bottom:12px">
     <button type="button" class="payment-button selected" data-giorni="0"><span class="payment-name">Immediata</span></button>
-    <button type="button" class="payment-button" data-giorni="30"><span class="payment-name">30g</span></button>
-    <button type="button" class="payment-button" data-giorni="60"><span class="payment-name">60g</span></button>
-    <button type="button" class="payment-button" data-giorni="90"><span class="payment-name">90g</span></button>
+    <button type="button" class="payment-button" data-giorni="30"><span class="payment-name">30&#8239;gg</span></button>
+    <button type="button" class="payment-button" data-giorni="60"><span class="payment-name">60&#8239;gg</span></button>
+    <button type="button" class="payment-button" data-giorni="90"><span class="payment-name">90&#8239;gg</span></button>
   </div>
   </div>
 
@@ -1699,7 +1698,7 @@ Continua con i prodotti selezionati
     <input type="number" id="speseSpedizione" class="form-control" min="0" step="0.01"
            style="flex:0 0 110px" inputmode="decimal" placeholder="0,00">
   </div>
-  <div id="speseSpedizioneNota" style="font-size:13px;color:#777;margin-bottom:12px"></div>
+  <div id="speseSpedizioneNota" style="font-size:13px;color:#707070;margin-bottom:12px"></div>
 
   <div id="negozioTrovato" style="display:none;font-size:14px;color:#2e7d32;margin-bottom:8px;"></div>
   <div id="negozioNuovo" style="display:none">
@@ -1870,7 +1869,7 @@ placeholder="Banconota (€)">
 <div class="success-overlay-content" style="max-width:340px;padding:28px">
 <button type="button" class="success-overlay-close" id="btnChiudiTaratura">&times;</button>
 <h3 style="margin-bottom:6px">Stampante</h3>
-<p style="color:#666;font-size:14px;margin:0 0 20px">
+<p style="color:#707070;font-size:14px;margin:0 0 20px">
 Stampa uno scontrino finto per vedere come viene. Se esce grigio alza il
 calore, se sbava abbassalo.</p>
 
@@ -1920,14 +1919,14 @@ calore, se sbava abbassalo.</p>
 <style>
 #accessoOverlay {
   position: fixed; inset: 0; z-index: 99999;
-  background: #fff;
+  background: #faf9f6;
   display: flex; align-items: center; justify-content: center;
   padding: 24px;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Raleway', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 .accesso-riquadro { text-align: center; max-width: 340px; width: 100%; }
-.accesso-riquadro h2 { margin: 0 0 10px; font-size: 20px; color: #333; }
-#accessoMessaggio { margin: 0 0 22px; font-size: 14px; line-height: 1.5; color: #666; }
+.accesso-riquadro h2 { margin: 0 0 10px; font-size: 20px; color: #1a1a1a; }
+#accessoMessaggio { margin: 0 0 22px; font-size: 14px; line-height: 1.5; color: #707070; }
 /* ─── Satispay col QR sul secondo schermo ─── */
 #satispayBlocco, #sumupBlocco { margin-top: 14px; }
 .satispay-btn {
@@ -1937,8 +1936,8 @@ calore, se sbava abbassalo.</p>
   font-size: 15px;
   font-weight: 600;
   color: #fff;
-  background: #ff8c42;
-  border: 2px solid #ff8c42;
+  background: #ff7700;
+  border: 2px solid #ff7700;
   border-radius: 12px;
   cursor: pointer;
   transition: background .15s ease, border-color .15s ease;
@@ -1953,13 +1952,13 @@ calore, se sbava abbassalo.</p>
   width: 44px; height: 44px;
   font-size: 22px; font-weight: 700;
   line-height: 1;
-  color: #333;
-  background: #f2f2f2;
+  color: #1a1a1a;
+  background: #faf9f6;
   border: none;
   border-radius: 12px;
   cursor: pointer;
 }
-.taratura-passo:active { background: #e2e2e2; }
+.taratura-passo:active { background: #e8e8e8; }
 .taratura-passo:disabled { opacity: .35; cursor: default; }
 #tarataturaStampante .satispay-riga { text-align: center; }
 .satispay-riga {
@@ -1967,10 +1966,10 @@ calore, se sbava abbassalo.</p>
   min-height: 18px;
   font-size: 13px;
   line-height: 1.4;
-  color: #666;
+  color: #707070;
   text-align: center;
 }
-.satispay-riga.verde { color: #1e8e3e; font-weight: 600; }
+.satispay-riga.verde { color: #2e7d32; font-weight: 600; }
 /* Non piu' testo rosso ma un rettangolo rosso: quando qualcosa non e'
    andato bene lo si deve vedere senza leggerlo, dall'altra parte del banco
    e con le mani occupate. Vale per tutti e due i moduli apposta: due
@@ -1980,12 +1979,12 @@ calore, se sbava abbassalo.</p>
   background: #c62828;
   font-weight: 600;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
 #accessoBottone { display: flex; justify-content: center; min-height: 44px; }
 .accesso-nota { margin-top: 18px; font-size: 12px; line-height: 1.5; color: #c62828; min-height: 18px; }
-.accesso-nota.attesa { color: #666; }
+.accesso-nota.attesa { color: #707070; }
 </style>
 
 <script>
@@ -2148,7 +2147,7 @@ var CLIENT_ID = '177702047204-ihbchb4qd9ogcst7ocr6cj8rev4kie3u.apps.googleuserco
     // motore arrivi in un millisecondo o in cinque secondi.
     function aggancia() {
       var s = document.createElement('script');
-      s.src = 'app.js?v=26';
+      s.src = 'app.js?v=27';
       s.onerror = function () {
         overlay.style.display = 'flex';
         scrivi('Il gestionale non si e\' caricato. Controlla la connessione e ricarica.');

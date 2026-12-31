@@ -72,7 +72,7 @@ const T = it => INGLESE && EN[it] || it;
 const NUMERI = INGLESE ? 'en-GB' : 'it-IT'; // 3,346 kg in italiano, 3.346 kg in inglese
 
 const CSS = `
-:host{all:initial;display:block;color-scheme:light;--bg:#faf9f6;--ink:#111;--testo:#888;--forte:#1a1a1a;--arancio:#ff6100;--crema:#fcecd5}
+:host{all:initial;display:block;color-scheme:light;--bg:#faf9f6;--ink:#1a1a1a;--testo:#707070;--forte:#1a1a1a;--arancio:#ff7700;--crema:#fcecd5}
 :host([hidden]){display:none}
 /* chi ricarica rientra nel gioco già composto: niente scivolo e niente comparse */
 :host(.subito) *,:host(.subito) *::before,:host(.subito) *::after{transition:none!important}
@@ -116,7 +116,7 @@ section{width:100%;max-width:1040px}
 #intro{max-width:620px;margin:auto;padding-top:140px;font-size:clamp(20px,3.2vw,26px);font-weight:300;line-height:1.35}#intro p{margin-bottom:16px}
 #intro{max-width:560px;padding-top:0;cursor:pointer;user-select:none;-webkit-user-select:none;font-size:inherit}
 #intro h2{font-size:clamp(21px,3.6vw,30px);line-height:1.3;font-weight:700;margin:0 0 10px}
-#intro #blocco{font-size:15px;line-height:1.7;font-weight:400;color:#888;height:172px;margin:0;display:flex;align-items:center;justify-content:center;white-space:pre-line;text-wrap:balance;transition:opacity .45s}#intro #blocco.sfuma{opacity:0}#blocco strong{font-weight:700;color:#1a1a1a}
+#intro #blocco{font-size:15px;line-height:1.7;font-weight:400;color:var(--testo);height:172px;margin:0;display:flex;align-items:center;justify-content:center;white-space:pre-line;text-wrap:balance;transition:opacity .45s}#intro #blocco.sfuma{opacity:0}#blocco strong{font-weight:700;color:#1a1a1a}
 #frecce{display:grid;justify-content:center;margin:0 0 4px}#frecce button{grid-area:1/1;justify-self:center;align-self:center}#intro .freccia,#fine .freccia,#gioco .freccia{border:0;width:56px;min-height:44px;padding:0;display:grid;place-items:center;transition:color .2s,opacity .45s,transform .45s}.freccia svg{width:26px;height:12px;fill:none;stroke:currentColor;stroke-width:1.2;transition:transform .35s cubic-bezier(.4,0,.2,1)}
 .freccia svg{grid-area:1/1}.corsa{color:var(--arancio);clip-path:inset(-1px 100% -1px 0)}.corsa.corre{animation:compone var(--d) linear both}@keyframes compone{from{clip-path:inset(-1px 100% -1px 0)}to{clip-path:inset(-1px 0 -1px 0)}}
 #frecce .no{opacity:0;visibility:hidden}
@@ -128,8 +128,8 @@ section{width:100%;max-width:1040px}
 #fine{max-width:680px;padding-top:140px;font-size:clamp(21px,3.6vw,30px);font-weight:300;line-height:1.3}
 #fine p{text-wrap:balance}#fine>p+p{margin-top:.45em}#fine form,#fine .blocco{margin-top:22px}
 #fine .righe{white-space:pre-line}#fine .medio{font-size:min(24px,6vw);line-height:1.3;margin:0}#fine>.piccolo+.medio{margin-top:18px}#fine>p.medio+p.piccolo{margin-top:18px}
-#fine input{border:0;border-bottom:1.5px solid #dcdad5;background:none;border-radius:0;font-weight:300;font-size:16px;min-height:38px;transition:border-color .2s;margin:0;padding:4px 0}
-#fine input::placeholder{color:#777;opacity:1;transition:color .15s}#fine input:focus::placeholder{color:transparent}#fine input:focus{outline:0;border-color:var(--arancio)}
+#fine input{border:0;border-bottom:1.5px solid #e8e8e8;background:none;border-radius:0;font-weight:300;font-size:16px;min-height:38px;transition:border-color .2s;margin:0;padding:4px 0}
+#fine input::placeholder{color:var(--testo);opacity:1;transition:color .15s}#fine input:focus::placeholder{color:transparent}#fine input:focus{outline:0;border-color:var(--arancio)}
 .testo.spenta,.testo.spenta:hover{color:var(--testo);opacity:.35}.testo.spenta:hover span::after{transform:scaleX(0)}
 #fine .dati{display:grid;grid-template-columns:80px minmax(0,1fr);gap:4px 14px;width:min(280px,100%);margin:0 auto 14px}#fine .dati input{grid-column:1/-1;text-align:center}#fine #d-cap{grid-column:1}#fine #d-citta{grid-column:2}
 #fine .freccia{margin:6px auto 0}#fine:has(#prosegui){cursor:pointer}#fine .titolo+.piccolo{margin-top:8px}#fine .piccolo+form{margin-top:14px}
@@ -202,7 +202,7 @@ main[data-v=gioco] #lato #conti.flusso{align-content:end;margin-bottom:16px}
 const FRECCIA = '<path d="M1 6H24.5M19.5 1 24.5 6 19.5 11"/>';
 const HTML = `
 <div class="radice">
-<header id="conti"><div id="tempo"><b id="ore" title="${T('Ore di lavoro')}">0 h</b><span class="u"><svg viewBox="0 0 720 720" role="img" aria-label="${T('Ore di lavoro')}" fill="none" stroke="currentColor" stroke-width="45"><circle cx="360" cy="360" r="337.5"/><path d="M360 160V372L510 462"/></svg></span></div><div id="sonno" hidden><b id="fermo" title="${T('Tempo in pausetta')}">0</b><span class="u"><svg viewBox="0 0 720 720" role="img" aria-label="${T('Tempo in pausetta')}" fill="none" stroke="currentColor" stroke-width="45" stroke-linecap="round" stroke-linejoin="round"><path d="M310 142A277 277 0 1 0 577 480A222 222 0 0 1 310 142Z"/><path d="M400 205H530L400 345H530M600 40H697L600 145H697"/></svg></span></div><div id="conto" hidden><b id="manca" title="${T('Tempo alla prossima bagnata')}">0:00:00</b><span class="u"><svg viewBox="0 0 720 720" role="img" aria-label="${T('Tempo alla prossima bagnata')}" fill="none" stroke="currentColor" stroke-width="45" stroke-linecap="round" stroke-linejoin="round"><path d="M150 45H570M150 675H570M210 45C210 250 330 300 330 360C330 420 210 470 210 675M510 45C510 250 390 300 390 360C390 420 510 470 510 675M270 620Q360 540 450 620"/></svg></span></div><b id="zucchero" title="${T('Zucchero versato')}">0</b><span class="u"><svg class="zolla" viewBox="0 0 720 720" role="img" aria-label="${T('Zucchero versato')}"><path d="M360 24L654 176V506L360 658L66 506V176ZM66 176L360 328L654 176M360 328V658" fill="none" stroke="currentColor" stroke-width="38" stroke-linejoin="round" stroke-linecap="round"/><g fill="currentColor"><circle cx="360" cy="128" r="29"/><circle cx="250" cy="196" r="29"/><circle cx="436" cy="218" r="29"/><circle cx="138" cy="316" r="29"/><circle cx="232" cy="428" r="29"/><circle cx="140" cy="470" r="29"/><circle cx="580" cy="300" r="29"/><circle cx="490" cy="400" r="29"/><circle cx="584" cy="462" r="29"/><circle cx="62" cy="640" r="29"/><circle cx="560" cy="664" r="29"/><circle cx="676" cy="612" r="29"/></g></svg></span></header>
+<header id="conti"><div id="tempo"><b id="ore" title="${T('Ore di lavoro')}">0&#8239;h</b><span class="u"><svg viewBox="0 0 720 720" role="img" aria-label="${T('Ore di lavoro')}" fill="none" stroke="currentColor" stroke-width="45"><circle cx="360" cy="360" r="337.5"/><path d="M360 160V372L510 462"/></svg></span></div><div id="sonno" hidden><b id="fermo" title="${T('Tempo in pausetta')}">0</b><span class="u"><svg viewBox="0 0 720 720" role="img" aria-label="${T('Tempo in pausetta')}" fill="none" stroke="currentColor" stroke-width="45" stroke-linecap="round" stroke-linejoin="round"><path d="M310 142A277 277 0 1 0 577 480A222 222 0 0 1 310 142Z"/><path d="M400 205H530L400 345H530M600 40H697L600 145H697"/></svg></span></div><div id="conto" hidden><b id="manca" title="${T('Tempo alla prossima bagnata')}">0:00:00</b><span class="u"><svg viewBox="0 0 720 720" role="img" aria-label="${T('Tempo alla prossima bagnata')}" fill="none" stroke="currentColor" stroke-width="45" stroke-linecap="round" stroke-linejoin="round"><path d="M150 45H570M150 675H570M210 45C210 250 330 300 330 360C330 420 210 470 210 675M510 45C510 250 390 300 390 360C390 420 510 470 510 675M270 620Q360 540 450 620"/></svg></span></div><b id="zucchero" title="${T('Zucchero versato')}">0</b><span class="u"><svg class="zolla" viewBox="0 0 720 720" role="img" aria-label="${T('Zucchero versato')}"><path d="M360 24L654 176V506L360 658L66 506V176ZM66 176L360 328L654 176M360 328V658" fill="none" stroke="currentColor" stroke-width="38" stroke-linejoin="round" stroke-linecap="round"/><g fill="currentColor"><circle cx="360" cy="128" r="29"/><circle cx="250" cy="196" r="29"/><circle cx="436" cy="218" r="29"/><circle cx="138" cy="316" r="29"/><circle cx="232" cy="428" r="29"/><circle cx="140" cy="470" r="29"/><circle cx="580" cy="300" r="29"/><circle cx="490" cy="400" r="29"/><circle cx="584" cy="462" r="29"/><circle cx="62" cy="640" r="29"/><circle cx="560" cy="664" r="29"/><circle cx="676" cy="612" r="29"/></g></svg></span></header>
 <main id="main" data-v="sito">
 <div id="scena"><slot></slot></div>
 <div id="lato">
@@ -243,7 +243,7 @@ export function avviaGioco(box) {
   const musica = creaMusica(); disegno.musica = si => musica.suona(si);
   if (!document.getElementById('gioco-30-ore-stile')) {
     const st = document.createElement('style'); st.id = 'gioco-30-ore-stile';
-    st.textContent = '[data-caramelle],[data-caramelle] *,.gioco-30-ore,.gioco-30-ore>svg{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-caramelle]:focus{outline:0}[data-caramelle]:focus-visible{outline:3px solid #ff6100;outline-offset:3px}.gioco-30-ore.subito>svg,.gioco-30-ore.subito>svg *{transition:none!important}';
+    st.textContent = '[data-caramelle],[data-caramelle] *,.gioco-30-ore,.gioco-30-ore>svg{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-caramelle]:focus{outline:0}[data-caramelle]:focus-visible{outline:3px solid #ff7700;outline-offset:3px}.gioco-30-ore.subito>svg,.gioco-30-ore.subito>svg *{transition:none!important}';
     document.head.append(st);
   }
 
@@ -323,7 +323,7 @@ export function avviaGioco(box) {
   let S = nuovo(), prima = Date.now(), timer = [], suonato = false, audio = null, mostra = { zuc: 0, ore: 0 };
   const dopo = (ms, f) => timer.push(setTimeout(f, ms)), ferma = () => { timer.forEach(clearTimeout); timer = []; };
   const oreMin = s => { const m = Math.floor(s / 60 + 1e-6); return [Math.floor(m / 60), m % 60]; };
-  const tempo = s => { const [h, m] = oreMin(s); return h || !m ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min'; };
+  const tempo = s => { const [h, m] = oreMin(s); return h || !m ? h + '\u202fh' + (m ? ' ' + m + '\u202fmin' : '') : m + '\u202fmin'; };
   // lo stesso numero dei contatori, a parole
   const parole = s => { const [h, m] = oreMin(s), o = h ? h + T(h === 1 ? ' ora' : ' ore') : '', q = m ? m + T(m === 1 ? ' minuto' : ' minuti') : ''; return o && q ? o + T(' e ') + q : o || q; };
   const lavoro = () => S.ore * 3600 + S.t;
@@ -332,10 +332,10 @@ export function avviaGioco(box) {
   const oreFatte = () => ricordo.t + (ricordo.ora && ricordo.ora.L !== S.L ? ricordo.ora.t : 0) + (S.fase === 'zuppa' ? 0 : lavoro());
   const due = n => String(n).padStart(2, '0'), cifre = t => t.replace(/\d/g, '<i>$&</i>');
   // zucchero: 10 kg divisi per 257 bagnate, circa 39 g l'una. Contano anche quelle di troppo, quindi chi esagera supera i 10 kg
-  const ZUCCHERO = 10000, zucchero = () => (S.n + (S.extra || 0)) * ZUCCHERO / TOT, kg = g => (Math.round(g / 10) / 100).toLocaleString(NUMERI) + ' kg';
+  const ZUCCHERO = 10000, zucchero = () => (S.n + (S.extra || 0)) * ZUCCHERO / TOT, kg = g => (Math.round(g / 10) / 100).toLocaleString(NUMERI) + '\u202fkg';
   const conti = () => {
     const g = S.fase !== 'sito', v = mostra.zuc, s = Math.floor(mostra.ore + 1e-6);
-    $('zucchero').innerHTML = g ? cifre((Math.round(v) / 1000).toLocaleString(NUMERI, { minimumFractionDigits: 3, maximumFractionDigits: 3 })) + ' kg' : kg(v);
+    $('zucchero').innerHTML = g ? cifre((Math.round(v) / 1000).toLocaleString(NUMERI, { minimumFractionDigits: 3, maximumFractionDigits: 3 })) + '\u202fkg' : kg(v);
     $('ore').innerHTML = g ? cifre(Math.floor(s / 3600) + ':' + due(Math.floor(s / 60) % 60) + ':' + due(s % 60)) : tempo(mostra.ore); attesaVista();
   };
   const allinea = () => { const z = zucchero(), q = mostra.zuc, d = z - q; mostra = { zuc: S.fase === 'gioco' && d > 0 && d < 400 ? q + Math.min(d, Math.max(6, d * .25)) : z, ore: oreFatte() }; conti(); };

@@ -19,8 +19,8 @@
   <meta property="og:description" content="Mi chiamo Simona Carbone ma tutti mi conoscono come CaraMelle. Ho aperto il mio laboratorio a Melle in Val Varaita, Cuneo, scegliendo di dedicarmi esclusivamente all’arte della confetteria." />
   <meta property="og:url" content="https://confetteriadivalle.it/" />
   <meta property="og:locale" content="it_IT" />
-  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <link href="font/raleway.css" rel="stylesheet" />
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 
   <!-- ═══════════════════════════════════════════════════════════════
        LINGUA — italiano e inglese, senza plugin e senza pagina doppia
@@ -92,10 +92,10 @@
       /* ── Tabella prezzi ── */
       'tab.assaggino':  'Taster',
       'tab.confezione': 'Pack',
-      'tab.sfuso.etto': 'Loose, per 100 g (under 1 kg)',
-      'tab.sfuso.kg':   'Loose, per kg (1 kg and over)',
-      'tab.moq200':     'min. 200 g',
-      'tab.moq1kg':     'min. 1 kg',
+      'tab.sfuso.etto': 'Loose, per 100\u202fg (under 1\u202fkg)',
+      'tab.sfuso.kg':   'Loose, per kg (1\u202fkg and over)',
+      'tab.moq200':     'min. 200\u202fg',
+      'tab.moq1kg':     'min. 1\u202fkg',
       'tab.schede':     'Ingredient spec sheets',
       'tab.allergeni':  'Allergens',
 
@@ -215,7 +215,7 @@
     :root {
       --orange: #ff7700;
       --text: #1a1a1a;
-      --muted: #888;
+      --muted: #707070;
       --border: #e8e8e8;
       --bg: #faf9f6;
       --bar-bg: #ff7700; /* colore barre hamburger */
@@ -224,6 +224,7 @@
       font-family: 'Raleway', sans-serif;
       background: var(--bg);
       color: var(--text);
+      font-variant-numeric: lining-nums;
       min-height: 100vh;
       padding: 0;
       display: flex;
@@ -232,6 +233,7 @@
       padding-top: 4vh;
       align-items: center;
     }
+    button, input { font-variant-numeric: lining-nums; } /* non lo ereditano da soli */
     @media (min-width: 600px) {
       body { padding-top: 10vh; }
     }
@@ -386,7 +388,7 @@
       z-index: 9998;
       align-items: center;
       justify-content: center;
-      background-color: rgba(255, 255, 255, 0.90);
+      background-color: rgba(250, 249, 246, 0.90);
       margin: 0;
       padding: 0;
       overflow: hidden;
@@ -418,7 +420,7 @@
       border: none;
       background-color: transparent;
       padding: 10px 30px;
-      color: #000;
+      color: var(--text);
       text-decoration: none;
       transition: color 0.3s ease;
     }
@@ -469,7 +471,7 @@
     .cv-invito-lingua button {
       font-family: inherit;
       font-size: 12px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       border: none;
       background: none;
@@ -479,9 +481,9 @@
       transition: color 0.2s ease;
     }
     .cv-invito-lingua .cv-si { color: var(--orange); font-weight: 600; }
-    .cv-invito-lingua .cv-si:hover { color: #000; }
-    .cv-invito-lingua .cv-no { color: #b0b0b0; }
-    .cv-invito-lingua .cv-no:hover { color: #000; }
+    .cv-invito-lingua .cv-si:hover { color: var(--text); }
+    .cv-invito-lingua .cv-no { color: var(--muted); }
+    .cv-invito-lingua .cv-no:hover { color: var(--text); }
 
     /* Blocca lo scorrimento sotto al velo */
     body.cv-invito-aperto { overflow: hidden; }
@@ -554,7 +556,7 @@
       font-size: 14px;
       font-weight: 400;
       color: var(--muted);
-      line-height: 1.65;
+      line-height: 1.6;
     }
     .bio p + p { margin-top: 10px; }
     .bio + p { margin-top: 88px; }
@@ -585,14 +587,13 @@
       font-size: 18px;
       font-weight: 700;
       color: var(--text);
-      font-style: italic;
       margin-bottom: 10px;
     }
     /* ── SECTION LABEL ── */
     .section-label {
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--muted);
       padding: 12px 24px 12px;
@@ -674,12 +675,12 @@
       letter-spacing: -0.01em;
     }
     .lc-cat {
-      font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
-      text-transform: uppercase; color: #bbb;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--muted);
       margin: 24px 0 4px; padding-bottom: 6px;
-      border-bottom: 0.5px solid #efefef;
+      border-bottom: 1px solid var(--border);
     }
-    .prod-item { border-bottom: 0.5px solid #f0f0f0; }
+    .prod-item { border-bottom: 1px solid var(--border); }
     .prod-trigger {
       display: flex; align-items: center; justify-content: space-between;
       padding: 13px 2px; cursor: pointer; user-select: none; gap: 12px;
@@ -700,9 +701,9 @@
     .prod-body { display: none; padding: 0 2px 16px; }
     .prod-body.open { display: block; }
     .prod-ingredienti {
-      font-size: 12px; color: #777; line-height: 1.65;
+      font-size: 12px; color: var(--muted); line-height: 1.6;
       margin: 0 0 10px; padding: 10px 14px;
-      background: #fafafa; border-radius: 10px;
+      background: #fcfbfa; border-radius: 14px;
       font-weight: 400;
     }
     .scheda-link {
@@ -711,24 +712,27 @@
       text-decoration: none; margin-bottom: 14px;
       font-family: 'Raleway', sans-serif;
     }
-    .scheda-link:hover { color: var(--orange); text-decoration: underline; }
+    .scheda-link:hover { color: var(--orange);  }
     .scheda-link svg { width: 13px; height: 13px; flex-shrink: 0; }
     .prezzi-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .prezzi-table th {
       text-align: center; font-weight: 600; font-size: 11px; color: var(--muted);
-      padding: 6px 6px; border-bottom: 0.5px solid #efefef;
+      padding: 6px 4px; border-bottom: 1px solid var(--border);
       font-family: 'Raleway', sans-serif;
     }
+    .prezzi-table th:nth-child(1) { width: 26%; }
+    .prezzi-table th:nth-child(2) { width: 28%; }
     .prezzi-table td {
-      text-align: center; padding: 10px 6px;
+      text-align: center; padding: 10px 2px;
+      white-space: nowrap; /* prezzo e grammi sulla stessa riga */
       color: var(--text); font-size: 13px; font-weight: 400;
     }
     .th-sub {
-      font-size: 9px; color: #bbb; font-weight: 400;
+      font-size: 11px; color: var(--muted); font-weight: 400;
       display: block; margin-top: 1px;
     }
-    .loading { text-align: center; padding: 2rem; color: #bbb; font-size: 13px; }
-    .error { text-align: center; padding: 2rem; color: #c0392b; font-size: 12px; }
+    .loading { text-align: center; padding: 2rem; color: var(--muted); font-size: 13px; }
+    .error { text-align: center; padding: 2rem; color: #c62828; font-size: 12px; }
     /* ── DOVE TROVARCI ── */
     .store-finder-title {
       font-size: 18px;
@@ -782,7 +786,7 @@
     .store-results li:last-child .store-card { border-bottom: none; }
     .store-distant-label {
       list-style: none;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
@@ -797,7 +801,7 @@
     .store-card-name { font-size: 15px; font-weight: 700; color: var(--text); transition: color 0.2s; }
     .store-card:hover .store-card-name { color: var(--orange); }
     .store-card-address { font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 2px; }
-    .store-card-desc { font-size: 13px; font-weight: 400; color: #555; margin-top: 6px; line-height: 1.4; }
+    .store-card-desc { font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 6px; line-height: 1.6; }
     .store-card-tag { font-size: 12px; font-weight: 700; color: var(--orange); white-space: nowrap; flex-shrink: 0; }
     .store-empty {
       max-width: 440px;
@@ -809,7 +813,7 @@
     .store-empty-nearest-label {
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--muted);
       text-align: center;
@@ -872,6 +876,8 @@
       line-height: 1.6;
     }
     .contatti a {
+      display: inline-block; /* zona di tocco più alta, per il dito */
+      padding: 5px 0;
       color: var(--text);
       font-weight: 400;
       text-decoration: none;
@@ -885,7 +891,7 @@
       margin-bottom: 48px;
       text-align: center;
       font-size: 12px;
-      color: #bbb;
+      color: var(--muted);
       font-weight: 400;
     }
     footer a { color: var(--text); text-decoration: none; }
@@ -927,7 +933,7 @@
          animazione.js disegna Simona e la bassina dentro [data-caramelle]. -->
     <div class="lottie-top" id="lottieTop">
       <div data-caramelle></div>
-      <script src="the-game/animazione.js" defer></script>
+      <script src="the-game/animazione.js?v=2" defer></script>
     </div>
     <div class="brand-logo">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 197.93 92.91" style="width:240px;height:auto;">
@@ -1040,7 +1046,7 @@
     <div id="listino"><p class="loading" data-i18n="listino.caricando">Caricamento in corso…</p></div>
   </div>
   <div class="listino-wrap" style="margin-top: 2rem;">
-    <p style="font-size:13px; color:#888; line-height:1.7; text-align:center;">
+    <p style="font-size:13px; color:var(--muted); line-height:1.6; text-align:center;">
       <span data-i18n="listino.negozio">Se sei interessato ad avere CaraMelle nel tuo negozio</span><br>
       <a href="https://wa.me/393339386382?text=Ciao%2C%20sono%20interessato%20ad%20avere%20CaraMelle%20nel%20mio%20negozio" target="_blank" class="store-link" id="waNegozio" data-i18n="listino.negozio.link">scrivimi</a>
       <span data-i18n="listino.negozio.coda">per il listino dedicato.</span>
@@ -1280,6 +1286,7 @@
     // In italiano "12,50 €", in inglese "€12.50": cambia la virgola
     // decimale e cambia il posto del simbolo. L'ettogrammo in inglese
     // non esiste come parola, si scrive "per 100 g".
+    // \u202f = spazio sottile che non va a capo: sta sempre fra numero e unita'.
     function formatPrezzo(prezzo, grammi) {
       if (!prezzo) return '/';
       var p = parseFloat(prezzo.replace(',', '.'));
@@ -1287,7 +1294,7 @@
       var str = window.CV_LANG === 'en'
         ? '\u20ac' + p.toFixed(2)
         : p.toFixed(2).replace('.', ',') + ' \u20ac';
-      if (grammi) str += '/' + grammi + ' g';
+      if (grammi) str += '/' + grammi + '\u202fg';
       return str;
     }
     function formatPrezzoKg(prezzo) {
@@ -1303,7 +1310,7 @@
       var p = parseFloat(prezzo.replace(',', '.'));
       if (isNaN(p)) return '/';
       return window.CV_LANG === 'en'
-        ? '\u20ac' + p.toFixed(2) + '/100 g'
+        ? '\u20ac' + p.toFixed(2) + '/100\u202fg'
         : p.toFixed(2).replace('.', ',') + ' \u20ac/etto';
     }
     function highlightAllergens(text) {
@@ -1353,7 +1360,7 @@
         var etichettaScheda = T('tab.schede', 'Schede tecniche ingredienti');
         var schedaHtml = schedaValida
           ? '<a href="' + schedaUrl + '" class="scheda-link">' + ICON_SVG + ' ' + etichettaScheda + '</a>'
-          : '<span class="scheda-link" style="color:#ddd;cursor:default;">' + ICON_SVG + ' ' + etichettaScheda + '</span>';
+          : '<span class="scheda-link" style="color:#707070;cursor:default;">' + ICON_SVG + ' ' + etichettaScheda + '</span>';
         html += '<div class="prod-item">';
         html += '<button class="prod-trigger" onclick="toggle(this)">';
         html += '<div class="prod-left"><span class="prod-name">' + (r.nome || '') + '</span><span class="prod-tagline">' + campo(r, 'descrizione') + '</span></div>';
@@ -1365,10 +1372,10 @@
         html += '<table class="prezzi-table"><thead><tr>';
         html += '<th>' + T('tab.assaggino', 'Assaggino') + '</th>';
         html += '<th>' + T('tab.confezione', 'Confezione') + '</th>';
-        html += '<th>' + T('tab.sfuso.etto', 'Sfuso \u20ac/etto &lt; 1 kg') +
-                '<span class="th-sub">' + T('tab.moq200', 'MOQ 200 g') + '</span></th>';
-        html += '<th>' + T('tab.sfuso.kg', 'Sfuso \u20ac/kg \u2265 1 kg') +
-                '<span class="th-sub">' + T('tab.moq1kg', 'MOQ 1 kg') + '</span></th>';
+        html += '<th>' + T('tab.sfuso.etto', 'Sfuso \u20ac/etto &lt;\u00a01\u202fkg') +
+                '<span class="th-sub">' + T('tab.moq200', 'MOQ 200\u202fg') + '</span></th>';
+        html += '<th>' + T('tab.sfuso.kg', 'Sfuso \u20ac/kg \u2265\u00a01\u202fkg') +
+                '<span class="th-sub">' + T('tab.moq1kg', 'MOQ 1\u202fkg') + '</span></th>';
         html += '</tr></thead><tbody><tr>';
         html += '<td>' + assaggino + '</td><td>' + confezione + '</td><td>' + sfusoSotto + '</td><td>' + sfusoSopra + '</td>';
         html += '</tr></tbody></table>';
@@ -1546,7 +1553,7 @@
       var dist = distanceKm !== null
         ? (distanceKm < 1
             ? Math.round(distanceKm * 1000) + ' m'
-            : (window.CV_LANG === 'en' ? distanceKm.toFixed(1) : distanceKm.toFixed(1).replace('.', ',')) + ' km')
+            : (window.CV_LANG === 'en' ? distanceKm.toFixed(1) : distanceKm.toFixed(1).replace('.', ',')) + '\u202fkm')
         : '';
       var href = store.mapsLink || ('https://www.google.com/maps/search/?api=1&query=' + store.lat + ',' + store.lng);
       return '' +
@@ -2100,7 +2107,7 @@
         const lotto = JSON.parse(localStorage.getItem('caramelle-lotto'))?.S;
         if ((lotto?.fase === 'gioco' && lotto.pausa) || (sessionStorage.getItem('caramelle-dentro') === '1' && (performance.getEntriesByType('navigation')[0]?.type !== 'navigate' || document.wasDiscarded))) box.style.visibility = 'hidden';
       } catch (e) { /* sessionStorage negato: si vede la home */ }
-      import('./the-game/gioco.js').then(m => m.avviaGioco(box)).finally(() => { box.style.visibility = ''; });
+      import('./the-game/gioco.js?v=2').then(m => m.avviaGioco(box)).finally(() => { box.style.visibility = ''; });
     }
   </script>
 </body>

@@ -397,7 +397,7 @@ if (risposta && risposta.daCompletare && typeof window.__CHIAMA__ === 'function'
 // AVVISO PREZZI: il totale mostrato non coincide con quello registrato dal server.
 if (risposta && risposta.avvisoPrezzi) {
 console.error('Divergenza prezzi:', risposta.avvisoPrezzi);
-try { alert('ATTENZIONE PREZZI\n\nIl totale mostrato (EUR ' + risposta.avvisoPrezzi.mostrato.toFixed(2) + ') NON coincide con quello registrato (EUR ' + risposta.avvisoPrezzi.certificato.toFixed(2) + ').\n\nProbabile listino disallineato tra tablet e server, o prodotto fuori catalogo. Verifica i prezzi.'); } catch (e) {}
+try { alert('ATTENZIONE PREZZI\n\nIl totale mostrato (EUR ' + risposta.avvisoPrezzi.mostrato.toFixed(2).replace('.', ',') + ') NON coincide con quello registrato (EUR ' + risposta.avvisoPrezzi.certificato.toFixed(2).replace('.', ',') + ').\n\nProbabile listino disallineato tra tablet e server, o prodotto fuori catalogo. Verifica i prezzi.'); } catch (e) {}
 }
 
 // FATTURA: l'XML lo salva il server su Drive, nella cartella Fatture, insieme
@@ -584,7 +584,7 @@ var ora = v.timestamp ? new Date(v.timestamp) : null;
 var quando = ora && !isNaN(ora.getTime())
 ? ('0' + ora.getHours()).slice(-2) + ':' + ('0' + ora.getMinutes()).slice(-2)
 : '--:--';
-return '  ' + quando + '   EUR ' + importo.toFixed(2) + '   ' + (v.metodoPagamento || '');
+return '  ' + quando + '   EUR ' + importo.toFixed(2).replace('.', ',') + '   ' + (v.metodoPagamento || '');
 });
 
 var motivo = fallite[0].errore || 'motivo non riportato';
@@ -592,7 +592,7 @@ var motivo = fallite[0].errore || 'motivo non riportato';
 try {
 alert('VENDITE NON REGISTRATE: ' + fallite.length + '\n\n' +
 righe.join('\n') + '\n\n' +
-'Totale non registrato: EUR ' + totale.toFixed(2) + '\n\n' +
+'Totale non registrato: EUR ' + totale.toFixed(2).replace('.', ',') + '\n\n' +
 'Motivo: ' + motivo + '\n\n' +
 'Le vendite sono salve sul tablet e il gestionale continua a riprovare da solo. ' +
 'NON ribatterle: entrerebbero due volte.\n\n' +
@@ -741,7 +741,7 @@ buttonsDiv.appendChild(btn2);
 
 var btn3 = document.createElement('button');
 btn3.textContent = 'Emergenza CSV';
-btn3.style.background = '#f44336';
+btn3.style.background = '#c62828';
 btn3.style.color = 'white';
 btn3.onclick = function() {
 sistemaOffline.exportEmergenzaCSV();
@@ -914,8 +914,8 @@ item.classList.add('selected');
 item.onclick = function() { toggleProdottoConfezionato(i, p.nome); };
 
 var prezzoText = tipoVendita === "Privati" ?
-'€' + p.prezzo.toFixed(2) :
-'€' + p.prezzo.toFixed(2) + ' (+IVA)';
+'€' + p.prezzo.toFixed(2).replace('.', ',') :
+'€' + p.prezzo.toFixed(2).replace('.', ',') + ' (+IVA)';
 
 item.innerHTML = '<div class="product-selector-name">' + p.nome + '</div><div class="product-selector-price">' + prezzoText + '</div>';
 
@@ -933,8 +933,8 @@ item.classList.add('selected');
 item.onclick = function() { toggleProdottoSfuso(i, nome); };
 
 var prezzoText = tipoVendita === "Privati" ?
-'€' + prezzoKg + '/kg' :
-'€' + prezzoKg + '/kg (+IVA)';
+'€' + String(prezzoKg).replace('.', ',') + '/kg' :
+'€' + String(prezzoKg).replace('.', ',') + '/kg (+IVA)';
 
 item.innerHTML = '<div class="sfuso-selector-name">' + nome + '</div><div class="sfuso-selector-price">' + prezzoText + '</div>';
 
@@ -982,7 +982,7 @@ var btnConferma = document.getElementById("btnConfermaSelez");
 if (totale === 0) {
 contatore.textContent = "Nessun prodotto selezionato";
 btnConferma.disabled = true;
-btnConferma.style.background = "#999";
+btnConferma.style.background = "#707070";
 } else {
 contatore.textContent = totale + ' prodott' + (totale === 1 ? 'o' : 'i') + ' selezionat' + (totale === 1 ? 'o' : 'i');
 btnConferma.disabled = false;
@@ -1425,9 +1425,9 @@ if (calcDisplay) {
 if (!kgBuono && !ettoBuono) {
 calcDisplay.textContent = 'prezzo mancante nel Foglio';
 } else if (grammiEffettivi >= 1000) {
-calcDisplay.textContent = (grammiEffettivi / 1000).toFixed(2) + 'kg';
+calcDisplay.textContent = (grammiEffettivi / 1000).toFixed(2).replace('.', ',') + '\u202fkg';
 } else {
-calcDisplay.textContent = Math.round(grammiEffettivi) + 'g';
+calcDisplay.textContent = Math.round(grammiEffettivi) + '\u202fg';
 }
 }
 }
@@ -2158,7 +2158,7 @@ if (sfuso.length > 0) {
 if (confezionati.length > 0) listaProdotti += '<br>';
 listaProdotti += '<h4>Prodotti Sfusi:</h4><ul>';
 sfuso.forEach(function(item) {
-listaProdotti += '<li>' + item.nome + ' - ' + item.grammi + 'g</li>';
+listaProdotti += '<li>' + item.nome + ' - ' + item.grammi + '\u202fg</li>';
 });
 listaProdotti += '</ul>';
 }
@@ -2408,7 +2408,7 @@ clearTimeout(timeoutId);
 console.log('Report salvato con successo:', result);
 if (result.success) {
 sistemaOffline.mostraNotifica(
-'Report salvato: ' + result.data.numeroVendite + ' vendite, Netto: €' + result.data.netto.toFixed(2),
+'Report salvato: ' + result.data.numeroVendite + ' vendite, Netto: €' + result.data.netto.toFixed(2).replace('.', ','),
 4000,
 'success'
 );
@@ -2428,10 +2428,10 @@ try {
     var _t = [];
     _t.push('FINE GIORNATA — I CONTI NON TORNANO');
     _t.push('');
-    _t.push('Registrato:          € ' + result.data.lordo.toFixed(2));
+    _t.push('Registrato:          € ' + result.data.lordo.toFixed(2).replace('.', ','));
     if (!_ric.incerta) {
-      _t.push('Incassato davvero:   € ' + _ric.incassato.toFixed(2));
-      _t.push('Differenza:          € ' + _ric.differenza.toFixed(2));
+      _t.push('Incassato davvero:   € ' + _ric.incassato.toFixed(2).replace('.', ','));
+      _t.push('Differenza:          € ' + _ric.differenza.toFixed(2).replace('.', ','));
     }
     _t.push('');
     _ric.avvisi.forEach(function (a) { _t.push('  • ' + a); });
@@ -2728,7 +2728,7 @@ salvaReport();
         input.disabled = false;
         input.min = r.numero;
         if (!input.value || Number(input.value) < r.numero) input.value = r.numero;
-        if (nota) { nota.textContent = 'suggerito ' + r.etichetta; nota.style.color = '#777'; }
+        if (nota) { nota.textContent = 'suggerito ' + r.etichetta; nota.style.color = '#707070'; }
       })
       .withFailureHandler(function () {
         var nota = campo('numeroFatturaNota');
@@ -2756,7 +2756,7 @@ salvaReport();
       }
     } else if (nota && nota.style.color === 'rgb(198, 40, 40)') {
       nota.textContent = 'suggerito ' + numeroMinimo;
-      nota.style.color = '#777';
+      nota.style.color = '#707070';
     }
   }
 

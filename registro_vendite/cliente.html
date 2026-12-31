@@ -5,14 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <title>CaraMelle — pagamento</title>
+<!-- Il carattere arriva quando arriva: la pagina non lo aspetta mai -->
+<link rel="stylesheet" href="../font/raleway.css" media="print" onload="this.media='all'">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 html, body {
   height: 100%;
   overflow: hidden;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: #fafafa;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-family: 'Raleway', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #faf9f6;
   color: #1a1a1a;
   user-select: none;
 }
@@ -32,6 +35,7 @@ body {
   background-repeat: no-repeat;
   background-position: center center;
   background-size: contain;
+  background-blend-mode: multiply; /* il quasi bianco dell'immagine si fonde con la crema */
 }
 
 /* Le tre schermate stanno tutte qui sopra, una sola visibile per volta.
@@ -116,7 +120,7 @@ body {
 }
 
 /* ─── pagato ─── */
-#pagato { background: #1e8e3e; color: #fff; }
+#pagato { background: #2e7d32; color: #fff; }
 .spunta {
   width: 22vmin;
   height: 22vmin;
@@ -135,7 +139,7 @@ body {
 /* ─── guasti ─── */
 #guasto { background: #1a1a1a; color: #fff; }
 .guasto-titolo { font-size: 4vmin; font-weight: 600; }
-.guasto-nota { margin-top: 2vmin; font-size: 2.4vmin; color: #999; max-width: 70vmin; text-align: center; line-height: 1.6; }
+.guasto-nota { margin-top: 2vmin; font-size: 2.4vmin; color: #e8e8e8; max-width: 70vmin; text-align: center; line-height: 1.6; }
 
 /* Pallino di collegamento. Nasce ACCESO e si spegne al primo scambio
    riuscito col motore, non il contrario.
@@ -157,7 +161,7 @@ body {
   width: 1.2vmin;
   height: 1.2vmin;
   border-radius: 50%;
-  background: #d93025;
+  background: #c62828;
   opacity: 0;
   transition: opacity .4s ease;
 }
