@@ -14,17 +14,29 @@
   <meta property="og:image" content="https://confetteriadivalle.it/dicono/corriere-della-sera/anteprima.jpg">
   <link rel="icon" href="../../favicon.ico">
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@600&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: #faf9f6; }
     .articolo { display: block; max-width: 540px; margin: 0 auto; }
+    .indietro { display: inline-flex; align-items: center; gap: 9px; margin-left: 1.2%; padding: 16px 12px 8px 0; font: 600 14px/1.2 'Raleway', sans-serif; color: #1a1a1a; text-decoration: none; transition: color 0.2s; }
+    .indietro:hover { color: #ff7700; }
+    .indietro:focus-visible { outline: 2px solid #ff7700; outline-offset: 2px; }
     .articolo img { display: block; width: 100%; height: auto; }
     @media (min-width: 800px) { body { padding: 32px 0; } }
   </style>
 </head>
 <body>
   <main>
-    <div class="articolo"><img src="articolo.jpg" width="2212" height="6984" alt="Articolo del Corriere della Sera, rubrica Eccellenze artigiane, di Sofia Francioni: Caramelle come sassi al gusto di mandorle. È l’arte di Simona Carbone tra colori, forme e sapori."></div>
+    <div class="articolo">
+      <a class="indietro" href="../../">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        confetteriadivalle.it
+      </a>
+      <img src="articolo.jpg" width="2212" height="6984" alt="Articolo del Corriere della Sera, rubrica Eccellenze artigiane, di Sofia Francioni: Caramelle come sassi al gusto di mandorle. È l’arte di Simona Carbone tra colori, forme e sapori.">
+    </div>
   </main>
 </body>
 </html>
